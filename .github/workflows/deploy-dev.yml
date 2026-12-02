@@ -1,0 +1,77 @@
+name: Deploy to dev
+
+# Pushes to the dev branch deploy to dev.matrummet.se. "Run workflow" can deploy any branch.
+# Production is deployed by deploy.yml; this workflow has no access to its secrets.
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to put on dev.matrummet.se"
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  # Runs branch code, so it gets no secrets, and no cache: a run on main could
+  # otherwise leave a poisoned cache for the production deploy.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+          path: src
+          persist-credentials: false
+      # The build script comes from the workflow's own branch, so any branch can be deployed.
+      - uses: actions/checkout@v5
+        with:
+          path: tools
+          sparse-checkout: infra/dev
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: src/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: src/.nvmrc
+          package-manager-cache: false
+      - name: Build
+        working-directory: src
+        run: ../tools/infra/dev/build.sh "$RUNNER_TEMP/build.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: ${{ runner.temp }}/build.tar.gz
+          retention-days: 1
+          compression-level: 0
+
+  # Runs no branch code. The secret belongs to the "dev" environment, which only
+  # the dev and main branches can use.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: dev
+      url: https://dev.matrummet.se
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: build
+      - name: Deploy
+        env:
+          KEY: ${{ secrets.DEV_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEV_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$KEY" > ~/.ssh/dev_key)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/dev_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            matrummet-dev-deploy@dev.matrummet.se < build.tar.gz

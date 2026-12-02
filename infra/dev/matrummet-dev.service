@@ -1,0 +1,23 @@
+[Unit]
+Description=Matrummet dev web app
+After=network.target postgresql@18-dev.service
+
+[Service]
+Type=simple
+User=matrummet-dev
+Group=matrummet-dev
+WorkingDirectory=/opt/matrummet-dev/web
+EnvironmentFile=/opt/matrummet-dev/env/web.env
+ExecStart=/opt/matrummet-dev/node/bin/node .output/server/index.mjs
+Restart=on-failure
+RestartSec=5
+MemoryMax=500M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/matrummet-dev/uploads
+SyslogIdentifier=matrummet-dev
+
+[Install]
+WantedBy=multi-user.target
