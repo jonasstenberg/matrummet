@@ -18,6 +18,7 @@
     "@fontsource/inter": "^5.3.0",
     "@hookform/resolvers": "^5.9.1",
     "@matrummet/api-client": "workspace:*",
+    "@matrummet/cook-mode": "workspace:*",
     "@matrummet/shared": "workspace:*",
     "@matrummet/types": "workspace:*",
     "@mistralai/mistralai": "^2.7.0",

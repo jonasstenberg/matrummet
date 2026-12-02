@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import type { Recipe } from "@/lib/types";
+import { CookModeButton } from "@/components/cook-mode";
 import { getImageUrl, getImageSrcSet } from "@/lib/utils";
 import { RecipeHero } from "./recipe-hero";
 import { RecipeContent } from "./recipe-content";
@@ -31,6 +32,7 @@ export function RecipeDetail({ recipe, actionButton }: RecipeDetailProps) {
         imageSrcSet={imageSrcSet}
         totalTime={totalTime}
       />
+      <CookModeButton recipe={recipe} scaleFactor={scaleFactor} />
       <RecipeContent
         recipe={recipe}
         originalServings={originalServings}

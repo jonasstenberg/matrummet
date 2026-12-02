@@ -8,6 +8,7 @@ Matrummet is a Swedish recipe management app. Monorepo with:
 - `apps/email-service` — Email notifications
 - `apps/events-service` — Event processing
 - `packages/types` — Shared TypeScript types and Zod schemas
+- `packages/cook-mode` — Cook mode logic (steps, Swedish duration parsing, timers); pure TS, no DOM
 - `packages/api-client` — Shared PostgREST client (uses server-issued tokens, never signs its own)
 - `packages/` — Shared configs (eslint, tsconfig, testing)
 - PostgreSQL database with PostgREST REST API layer

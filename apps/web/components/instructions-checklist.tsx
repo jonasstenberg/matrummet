@@ -9,6 +9,7 @@ import type { Instruction, Recipe } from "@/lib/types";
 import { scaleQuantity } from "@/lib/quantity-utils";
 import { cn } from "@/lib/utils";
 import { Smartphone } from "@/lib/icons";
+import { orderInstructions } from "@matrummet/cook-mode";
 import { useEffect, useState } from "react";
 
 interface InstructionGroup {
@@ -76,40 +77,6 @@ export function InstructionsChecklist({
   const hasCheckedSteps = checkedSteps.size > 0;
   const allChecked = checkedSteps.size === instructions.length;
 
-  // Group instructions by their group_id
-  const groupedInstructions = new Map<string | null, Instruction[]>();
-  const groupDetails = new Map<string, { name: string; sort_order: number }>();
-
-  // Build group details map
-  instructionGroups?.forEach((group) => {
-    if (group.id) {
-      groupDetails.set(group.id, {
-        name: group.name,
-        sort_order: group.sort_order || 0,
-      });
-    }
-  });
-
-  // Group instructions
-  instructions.forEach((instruction) => {
-    const groupId = instruction.group_id || null;
-    if (!groupedInstructions.has(groupId)) {
-      groupedInstructions.set(groupId, []);
-    }
-    groupedInstructions.get(groupId)!.push(instruction);
-  });
-
-  // Sort groups by sort_order (ungrouped items go last)
-  const sortedGroups = Array.from(groupedInstructions.entries()).sort(
-    ([aId], [bId]) => {
-      if (aId === null) return 1;
-      if (bId === null) return -1;
-      const aOrder = groupDetails.get(aId)?.sort_order || 0;
-      const bOrder = groupDetails.get(bId)?.sort_order || 0;
-      return aOrder - bOrder;
-    }
-  );
-
   // Build a flat list with group headers for rendering
   type RenderItem =
     | { type: "group-header"; name: string; key: string }
@@ -118,18 +85,16 @@ export function InstructionsChecklist({
   const renderItems: RenderItem[] = [];
   let globalIndex = 0;
 
-  sortedGroups.forEach(([groupId, groupInstructions]) => {
-    const groupName = groupId ? groupDetails.get(groupId)?.name : null;
-
-    if (groupName) {
+  orderInstructions(instructions, instructionGroups).forEach((group) => {
+    if (group.name) {
       renderItems.push({
         type: "group-header",
-        name: groupName,
-        key: `group-${groupId}`,
+        name: group.name,
+        key: `group-${group.id}`,
       });
     }
 
-    groupInstructions.forEach((instruction) => {
+    group.instructions.forEach((instruction) => {
       renderItems.push({
         type: "instruction",
         instruction,
