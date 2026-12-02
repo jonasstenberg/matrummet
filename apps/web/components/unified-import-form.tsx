@@ -1,5 +1,6 @@
 
 import { useState, useRef, useEffect } from "react"
+import { useChanged } from "@/lib/hooks/use-changed"
 import { useAuth } from "@/components/auth-provider"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -35,11 +36,10 @@ export function UnifiedImportForm({ onImport }: UnifiedImportFormProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Progressive loading messages
+  if (useChanged(isLoading) && !isLoading) setLoadingMessageIndex(0)
+
   useEffect(() => {
-    if (!isLoading) {
-      setLoadingMessageIndex(0)
-      return
-    }
+    if (!isLoading) return
 
     const interval = setInterval(() => {
       setLoadingMessageIndex((i) => Math.min(i + 1, LOADING_MESSAGES.length - 1))
@@ -172,11 +172,9 @@ export function UnifiedImportForm({ onImport }: UnifiedImportFormProps) {
     imageUpload.selectFile(file)
   }
 
-  useEffect(() => {
-    if (imageUpload.error) {
-      setError(imageUpload.error)
-    }
-  }, [imageUpload.error])
+  if (useChanged(imageUpload.error) && imageUpload.error) {
+    setError(imageUpload.error)
+  }
 
   function clearImage() {
     imageUpload.clear()

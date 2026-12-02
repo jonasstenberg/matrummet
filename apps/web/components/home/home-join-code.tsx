@@ -17,6 +17,7 @@ export function HomeJoinCode({
   const [copied, setCopied] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [isDisabling, setIsDisabling] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
 
   function getJoinUrl(code: string): string {
     const baseUrl =
@@ -35,6 +36,7 @@ export function HomeJoinCode({
     setIsRefreshing(true)
     try {
       await onRefresh()
+      setNow(Date.now())
     } finally {
       setIsRefreshing(false)
     }
@@ -51,7 +53,7 @@ export function HomeJoinCode({
 
   function formatExpiration(dateString: string) {
     const date = new Date(dateString)
-    const diffMs = date.getTime() - Date.now()
+    const diffMs = date.getTime() - now
     const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24))
     if (diffDays <= 0) return 'Utgången'
     if (diffDays === 1) return 'Giltig i 1 dag'
@@ -74,7 +76,7 @@ export function HomeJoinCode({
     )
   }
 
-  const isExpired = new Date(joinCode.expires_at) <= new Date()
+  const isExpired = new Date(joinCode.expires_at).getTime() <= now
   const joinUrl = getJoinUrl(joinCode.code)
 
   return (

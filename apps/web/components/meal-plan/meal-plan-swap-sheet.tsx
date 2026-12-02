@@ -1,5 +1,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import {
   Sheet,
   SheetContent,
@@ -78,7 +79,7 @@ export function MealPlanSwapSheet({
   const [results, setResults] = useState<RecipeSearchResult[]>([])
   const [loading, setLoading] = useState(false)
   const abortControllerRef = useRef<AbortController | null>(null)
-  const initialFetchDoneRef = useRef(false)
+  const hasFetchedRef = useRef(false)
 
   const fetchRecipes = useCallback(async (searchQuery: string) => {
     // Cancel any in-flight request so stale responses are discarded
@@ -114,30 +115,28 @@ export function MealPlanSwapSheet({
     }
   }, [homeId])
 
-  useEffect(() => {
+  if (useChanged(open, false)) {
+    setLoading(open)
     if (!open) {
       setQuery('')
       setResults([])
-      abortControllerRef.current?.abort()
-      initialFetchDoneRef.current = false
-      return
     }
-
-    // Load recent recipes on open
-    initialFetchDoneRef.current = true
-    fetchRecipes('')
-  }, [open, fetchRecipes])
+  }
 
   useEffect(() => {
-    if (!open) return
-    // Skip debounced fetch if the initial open fetch already covers this
-    if (query === '' && initialFetchDoneRef.current) {
-      initialFetchDoneRef.current = false
+    if (!open) {
+      abortControllerRef.current?.abort()
+      hasFetchedRef.current = false
       return
     }
-    const timer = setTimeout(() => {
-      fetchRecipes(query)
-    }, 300)
+    // Load recent recipes right away on open; debounce searches after that
+    const timer = setTimeout(
+      () => {
+        hasFetchedRef.current = true
+        fetchRecipes(query)
+      },
+      hasFetchedRef.current ? 300 : 0,
+    )
     return () => clearTimeout(timer)
   }, [query, open, fetchRecipes])
 

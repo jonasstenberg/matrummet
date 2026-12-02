@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect, useTransition } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
+import { SortableHeader } from '@/components/sortable-header'
 import { useRouter } from '@tanstack/react-router'
 import { useAuth } from '@/components/auth-provider'
 import { Button } from '@/components/ui/button'
@@ -45,8 +47,6 @@ import {
   Sparkles,
   Search,
   EllipsisVertical,
-  ChevronUp,
-  ChevronDown,
 } from '@/lib/icons'
 import {
   Pagination,
@@ -91,11 +91,11 @@ export function AnvandareClient({
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
-  useEffect(() => {
+  if (useChanged(initialData)) {
     setUsers(initialData.items)
     setTotal(initialData.total)
     setTotalPages(initialData.totalPages)
-  }, [initialData])
+  }
 
   // Auto-dismiss success messages
   useEffect(() => {
@@ -166,6 +166,8 @@ export function AnvandareClient({
       navigate({ page: 1, sort: field, dir: 'asc' })
     }
   }
+
+  const sortProps = { sortBy, sortDir, onSort: handleSort }
 
   async function handleRename(id: string, newName: string) {
     if (!newName.trim()) {
@@ -330,29 +332,6 @@ export function AnvandareClient({
     { value: 'admin', label: 'Admins' },
   ]
 
-  function SortableHeader({ field, children, className }: { field: UserSortField; children: React.ReactNode; className?: string }) {
-    const active = sortBy === field
-    return (
-      <TableHead className={className}>
-        <button
-          onClick={() => handleSort(field)}
-          className="inline-flex items-center gap-1 hover:text-foreground"
-        >
-          {children}
-          {active ? (
-            sortDir === 'asc' ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )
-          ) : (
-            <ChevronDown className="h-3.5 w-3.5 opacity-0 group-hover:opacity-30" />
-          )}
-        </button>
-      </TableHead>
-    )
-  }
-
   function UserActions({ user }: { user: User }) {
     const isSelf = isCurrentUser(user)
 
@@ -498,11 +477,11 @@ export function AnvandareClient({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <SortableHeader field="name">Användare</SortableHeader>
-                    <SortableHeader field="role">Roll</SortableHeader>
-                    <SortableHeader field="provider">Inloggning</SortableHeader>
-                    <SortableHeader field="recipe_count" className="text-right">Recept</SortableHeader>
-                    <SortableHeader field="credit_balance" className="text-right">AI-poäng</SortableHeader>
+                    <SortableHeader field="name" {...sortProps}>Användare</SortableHeader>
+                    <SortableHeader field="role" {...sortProps}>Roll</SortableHeader>
+                    <SortableHeader field="provider" {...sortProps}>Inloggning</SortableHeader>
+                    <SortableHeader field="recipe_count" {...sortProps} className="text-right">Recept</SortableHeader>
+                    <SortableHeader field="credit_balance" {...sortProps} className="text-right">AI-poäng</SortableHeader>
                     <TableHead className="w-10" />
                   </TableRow>
                 </TableHeader>

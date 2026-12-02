@@ -1,5 +1,6 @@
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { useRouter } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -91,8 +92,8 @@ export function MealPlanShoppingDialog({
   >(new Map())
   const [pantryNames, setPantryNames] = useState<Set<string>>(new Set())
   const [selectedIngredients, setSelectedIngredients] = useState<Set<string>>(new Set())
-  const hasInitialized = useRef(false)
-  const dataReady = useRef(false)
+  // Ingredients are preselected once per opening, when the pantry data has arrived
+  const [preselection, setPreselection] = useState<'waiting' | 'ready' | 'done'>('waiting')
 
   const recipeGroups = useMemo(() => {
     const groups: RecipeGroup[] = []
@@ -166,20 +167,25 @@ export function MealPlanShoppingDialog({
     [allLists, selectedHomeId],
   )
 
+  if (useChanged(open, false)) {
+    setPreselection('waiting')
+    if (open) {
+      setIsLoadingLists(true)
+      setIsLoadingData(true)
+      setError(null)
+    }
+  } else if (open && preselection === 'ready' && allIngredients.length > 0) {
+    // Deselect pantry items, select the rest
+    setSelectedIngredients(
+      new Set(allIngredients.filter((i) => !i.inPantry).map((i) => i.key)),
+    )
+    setPreselection('done')
+  }
+
   // Fetch shopping lists and recipe ingredients when dialog opens
   useEffect(() => {
-    if (!open) {
-      hasInitialized.current = false
-      dataReady.current = false
-      return
-    }
+    if (!open) return
 
-    // Mark data as not ready synchronously — prevents pre-selection from firing too early
-    dataReady.current = false
-    hasInitialized.current = false
-
-    setIsLoadingLists(true)
-    setError(null)
     getUserShoppingLists()
       .then((result) => {
         if (!('error' in result)) {
@@ -194,7 +200,6 @@ export function MealPlanShoppingDialog({
     // Fetch pantry + recipe ingredients in parallel
     const recipeIds = [...new Set(entries.filter((e) => e.recipe_id).map((e) => e.recipe_id!))]
 
-    setIsLoadingData(true)
     Promise.all([
       recipeIds.length > 0
         ? getRecipeIngredientsByIds(recipeIds, homeId)
@@ -212,27 +217,11 @@ export function MealPlanShoppingDialog({
           setPantryNames(new Set(pantryResult.map((item) => item.food_name.toLowerCase())))
         }
 
-        dataReady.current = true
+        setPreselection('ready')
       })
       .finally(() => setIsLoadingData(false))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
-
-  // Pre-select ingredients: deselect pantry items, select the rest
-  // dataReady ref is set synchronously in the fetch .then() to avoid race with async state
-  useEffect(() => {
-    if (open && dataReady.current && allIngredients.length > 0 && !hasInitialized.current) {
-      const hasPantryData = allIngredients.some((i) => i.inPantry)
-      if (hasPantryData) {
-        setSelectedIngredients(
-          new Set(allIngredients.filter((i) => !i.inPantry).map((i) => i.key)),
-        )
-      } else {
-        setSelectedIngredients(new Set(allKeys))
-      }
-      hasInitialized.current = true
-    }
-  }, [open, allIngredients, allKeys, isLoadingData])
 
   function toggleIngredient(key: string) {
     setSelectedIngredients((prev) => {

@@ -1,5 +1,6 @@
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { useRouter, useSearch } from '@tanstack/react-router'
 import { useAuth } from '@/components/auth-provider'
 import { MealPlanGenerator } from './meal-plan-generator'
@@ -27,9 +28,7 @@ export function MealPlanClient({ initialPlan, planList, homeId, homeName }: Meal
   const isGeneratorView = searchParams.view === 'new'
 
   // Sync with server-fetched plan on back-navigation (initialPlan changes on re-render)
-  useEffect(() => {
-    setPlan(initialPlan)
-  }, [initialPlan])
+  if (useChanged(initialPlan)) setPlan(initialPlan)
 
   async function handleGenerate(preferences: {
     week_start: string

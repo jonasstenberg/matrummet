@@ -4,13 +4,14 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MarkAsCookedButton } from "@/components/mark-as-cooked-button";
 import { useIsTouchDevice } from "@/lib/hooks/use-media-query";
+import { useLocalStorage } from "@/lib/hooks/use-local-storage";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import type { Instruction, Recipe } from "@/lib/types";
 import { scaleQuantity } from "@/lib/quantity-utils";
 import { cn } from "@/lib/utils";
 import { Smartphone } from "@/lib/icons";
 import { orderInstructions } from "@matrummet/cook-mode";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
 interface InstructionGroup {
   id?: string;
@@ -25,53 +26,39 @@ interface InstructionsChecklistProps {
   scaleFactor?: number;
 }
 
+const NO_STEPS: number[] = [];
+
 export function InstructionsChecklist({
   recipe,
   instructions,
   instructionGroups,
   scaleFactor = 1,
 }: InstructionsChecklistProps) {
-  const recipeId = recipe.id;
-  const [checkedSteps, setCheckedSteps] = useState<Set<number>>(new Set());
+  const [storedSteps, setStoredSteps] = useLocalStorage<number[]>(
+    `recipe-${recipe.id}-steps`,
+    NO_STEPS
+  );
+  const checkedSteps = useMemo(
+    () => new Set(Array.isArray(storedSteps) ? storedSteps : NO_STEPS),
+    [storedSteps]
+  );
   const [wakeLockEnabled, setWakeLockEnabled] = useState(false);
   const isTouchDevice = useIsTouchDevice();
 
   useWakeLock(wakeLockEnabled);
 
-  // Load checked state from localStorage on mount
-  useEffect(() => {
-    const stored = localStorage.getItem(`recipe-${recipeId}-steps`);
-    if (stored) {
-      try {
-        setCheckedSteps(new Set(JSON.parse(stored)));
-      } catch {
-        // Invalid stored data, ignore
-      }
-    }
-  }, [recipeId]);
-
-  // Save checked state to localStorage
-  useEffect(() => {
-    localStorage.setItem(
-      `recipe-${recipeId}-steps`,
-      JSON.stringify([...checkedSteps])
-    );
-  }, [checkedSteps, recipeId]);
-
   const toggleStep = (index: number) => {
-    setCheckedSteps((prev) => {
-      const next = new Set(prev);
-      if (next.has(index)) {
-        next.delete(index);
-      } else {
-        next.add(index);
-      }
-      return next;
-    });
+    const next = new Set(checkedSteps);
+    if (next.has(index)) {
+      next.delete(index);
+    } else {
+      next.add(index);
+    }
+    setStoredSteps([...next]);
   };
 
   const clearAll = () => {
-    setCheckedSteps(new Set());
+    setStoredSteps(NO_STEPS);
   };
 
   const hasCheckedSteps = checkedSteps.size > 0;
