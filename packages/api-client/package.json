@@ -9,8 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@matrummet/types": "workspace:*",
-    "@noble/hashes": "^2.4.0"
+    "@matrummet/types": "workspace:*"
   },
   "devDependencies": {
     "@matrummet/tsconfig": "workspace:*",

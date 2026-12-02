@@ -5,11 +5,10 @@
 Matrummet is a Swedish recipe management app. Monorepo with:
 
 - `apps/web` — TanStack Start (Vite + Nitro SSR), React 19, Tailwind v4, Radix UI
-- `apps/mobile` — React Native/Expo mobile app (shared API client)
 - `apps/email-service` — Email notifications
 - `apps/events-service` — Event processing
 - `packages/types` — Shared TypeScript types and Zod schemas
-- `packages/api-client` — Shared PostgREST client, auth (pure JS JWT via @noble/hashes)
+- `packages/api-client` — Shared PostgREST client (uses server-issued tokens, never signs its own)
 - `packages/` — Shared configs (eslint, tsconfig, testing)
 - PostgreSQL database with PostgREST REST API layer
 
@@ -222,16 +221,6 @@ AI features cost credits (1 point each). Managed via `lib/credits.ts`:
 ### Auth Functions (SQL)
 
 `login()`, `signup()`, `signup_provider()`, `reset_password()`
-
-### Mobile App
-
-Expo/React Native app in `apps/mobile/`. Uses shared packages:
-
-- `@matrummet/types` for types/schemas, `@matrummet/api-client` for PostgREST client + auth
-- Auth uses pure JS JWT (HMAC-SHA256 via `@noble/hashes`) — no `crypto.subtle` needed for Hermes
-- Images via `EXPO_PUBLIC_IMAGE_BASE_URL` (local: `http://localhost:4446/uploads`, prod: nginx)
-- Dev: `cd apps/mobile && npx expo run:ios` (not `expo start` — needs dev build for native modules)
-- Metro config: `unstable_enablePackageExports = true` required for `@noble/hashes` subpath imports
 
 ## apps/web — TanStack Start
 
