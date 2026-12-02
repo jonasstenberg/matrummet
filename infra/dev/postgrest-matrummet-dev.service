@@ -1,0 +1,23 @@
+[Unit]
+Description=Matrummet dev PostgREST
+After=network.target postgresql@18-dev.service
+
+[Service]
+Type=simple
+User=matrummet-dev
+Group=matrummet-dev
+WorkingDirectory=/opt/matrummet-dev
+EnvironmentFile=/opt/matrummet-dev/env/postgrest.env
+ExecStart=/usr/local/bin/postgrest
+Restart=on-failure
+RestartSec=5
+MemoryMax=200M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/matrummet-dev/uploads
+SyslogIdentifier=postgrest-matrummet-dev
+
+[Install]
+WantedBy=multi-user.target
