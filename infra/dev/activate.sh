@@ -1,31 +1,25 @@
 #!/bin/bash
-# Migrate the dev database and restart the dev services. Installed by setup.sh
-# to /opt/matrummet-dev/bin; run as root after new files have been copied in.
+# Migrate the dev database and restart the dev services. Runs as root, started
+# by receive.sh through sudo. Everything that comes from a branch is handled by
+# unprivileged users: this script never runs, copies or reads branch files as root.
 set -euo pipefail
 ROOT=/opt/matrummet-dev
-PG_PORT=5434
-cd $ROOT/flyway
+cd $ROOT/bin
+exec 9>/run/matrummet-dev-activate.lock
+flock -w 300 9
 
-psql_dev() { (cd / && sudo -u postgres psql -v ON_ERROR_STOP=1 -qAt -p $PG_PORT "$@"); }
-[ "$(psql_dev -d postgres -c 'show cluster_name')" = 18/dev ] || { echo "port $PG_PORT is not the dev cluster"; exit 1; }
-
-# V1 disables system triggers, which needs a superuser, so an empty database is
-# built as one. Later migrations run with the same rights as in production.
-drop_rights() { psql_dev -d postgres -c 'ALTER ROLE matrummet NOSUPERUSER NOCREATEROLE'; }
-trap drop_rights EXIT
-drop_rights
-first=
-if [ -z "$(psql_dev -d matrummet -c "select to_regclass('public.recipes')")" ]; then
-  first=1
-  psql_dev -d postgres -c 'ALTER ROLE matrummet SUPERUSER'
+# Not run-flyway.sh (hardcoded to the production database), and never as root:
+# Flyway also executes shell scripts it finds among the migrations.
+# An empty database fails here on purpose; see reset-db.sh.
+log=$(mktemp)
+trap 'command rm -f "$log"' EXIT
+set -a; . $ROOT/env/db.env; set +a
+if ! runuser -u matrummet-dev -- flyway -q -url=jdbc:postgresql://127.0.0.1:5434/matrummet \
+     -user=matrummet -locations=filesystem:$ROOT/flyway/sql migrate > "$log" 2>&1; then
+  grep -vE '^WARNING: DB: no privileges' "$log" | tail -30
+  exit 1
 fi
-
-# Not run-flyway.sh: it is hardcoded to the production database.
-(set -a; . $ROOT/env/db.env
- flyway -q -url=jdbc:postgresql://127.0.0.1:$PG_PORT/matrummet -user=matrummet \
-   -locations=filesystem:$ROOT/flyway/sql migrate) > $ROOT/migrate.log 2>&1 \
-  || { grep -vE '^WARNING: DB: no privileges' $ROOT/migrate.log | tail -30; exit 1; }
-[ -z "$first" ] || psql_dev -d matrummet -c 'REFRESH MATERIALIZED VIEW recipe_ingredient_summary'
+unset FLYWAY_PASSWORD
 
 systemctl restart postgrest-matrummet-dev matrummet-dev-image matrummet-dev
 for _ in $(seq 30); do
@@ -36,6 +30,6 @@ for _ in $(seq 30); do
   fi
   sleep 1
 done
-echo "Dev services did not come up"
-journalctl -u matrummet-dev -u matrummet-dev-image -u postgrest-matrummet-dev -n 40 --no-pager
+# No log output here: this can end up in public CI logs.
+echo "Dev services did not come up. On the server: journalctl -u 'matrummet-dev*' -u postgrest-matrummet-dev"
 exit 1

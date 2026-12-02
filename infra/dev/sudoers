@@ -1,0 +1,2 @@
+# Dev deploys may start exactly this root-owned script, without arguments.
+matrummet-dev-deploy ALL=(root) NOPASSWD: /opt/matrummet-dev/bin/activate.sh ""

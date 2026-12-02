@@ -3,6 +3,7 @@
 # Safe to re-run: it only adds what is missing and never replaces existing secrets.
 # Nothing here touches production's database, files, services or sudo rules.
 set -euo pipefail
+[ -z "${1:-}" ] || set -- "$(realpath "$1")"
 cd "$(dirname "$0")"
 umask 077
 
@@ -11,7 +12,12 @@ PG_PORT=5434
 NODE_VERSION=24.16.0
 
 id matrummet-dev >/dev/null 2>&1 || useradd --system --home-dir $ROOT --shell /usr/sbin/nologin matrummet-dev
-install -d -m 755 $ROOT $ROOT/web $ROOT/image-service $ROOT/flyway
+# Owns the deployed files and receives new ones; its SSH key only runs receive.sh.
+id matrummet-dev-deploy >/dev/null 2>&1 || useradd --system --create-home --home-dir /var/lib/matrummet-dev-deploy --shell /bin/sh matrummet-dev-deploy
+install -d -m 755 $ROOT $ROOT/bin
+install -d -m 755 -o matrummet-dev-deploy -g matrummet-dev-deploy $ROOT/web $ROOT/image-service $ROOT/flyway
+install -d -m 700 -o matrummet-dev-deploy -g matrummet-dev-deploy $ROOT/incoming
+chown -hR matrummet-dev-deploy:matrummet-dev-deploy $ROOT/web $ROOT/image-service $ROOT/flyway
 install -d -m 750 -o matrummet-dev -g matrummet-dev $ROOT/uploads
 install -d -m 700 $ROOT/env
 
@@ -45,7 +51,7 @@ psql_dev() { (cd / && sudo -u postgres psql -v ON_ERROR_STOP=1 -qAt -p $PG_PORT 
 
 if [ ! -f $ROOT/env/db.env ]; then
   pw=$(openssl rand -hex 24)
-  # Same rights as production's role (activate.sh handles the first migration).
+  # Same rights as production's role. reset-db.sh builds the tables.
   echo "CREATE ROLE matrummet LOGIN BYPASSRLS PASSWORD '$pw';" | psql_dev -d postgres
   psql_dev -d postgres -c "CREATE DATABASE matrummet OWNER matrummet TEMPLATE template0 ENCODING 'UTF8'"
   echo "FLYWAY_PASSWORD=$pw" > $ROOT/env/db.env
@@ -96,8 +102,17 @@ if [ ! -f /etc/nginx/matrummet-dev.htpasswd ]; then
   printf 'user: dev\npassword: %s\n' "$site" > $ROOT/env/site-login.txt
 fi
 
-install -D -m 755 activate.sh $ROOT/bin/activate.sh
-chmod 755 $ROOT/bin
+install -m 755 activate.sh receive.sh $ROOT/bin/
+visudo -cqf sudoers
+install -m 440 sudoers /etc/sudoers.d/matrummet-dev-deploy
+
+# Optional: setup.sh <public key file> installs the CI deploy key.
+if [ -n "${1:-}" ]; then
+  home=/var/lib/matrummet-dev-deploy
+  install -d -m 700 -o matrummet-dev-deploy -g matrummet-dev-deploy $home/.ssh
+  printf 'restrict,command="%s/bin/receive.sh" %s\n' "$ROOT" "$(cat "$1")" > $home/.ssh/authorized_keys
+  chown matrummet-dev-deploy: $home/.ssh/authorized_keys
+fi
 
 install -m 644 matrummet-dev.service matrummet-dev-image.service postgrest-matrummet-dev.service /etc/systemd/system/
 systemctl daemon-reload
