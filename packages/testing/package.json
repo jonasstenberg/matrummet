@@ -38,7 +38,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@testing-library/jest-dom": "^7.0.1"
+    "@testing-library/jest-dom": "^8.0.0"
   },
   "devDependencies": {
     "@matrummet/eslint": "workspace:*",
