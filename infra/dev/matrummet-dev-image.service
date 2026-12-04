@@ -1,0 +1,23 @@
+[Unit]
+Description=Matrummet dev image service
+After=network.target postgresql@18-dev.service
+
+[Service]
+Type=simple
+User=matrummet-dev
+Group=matrummet-dev
+WorkingDirectory=/opt/matrummet-dev/image-service
+EnvironmentFile=/opt/matrummet-dev/env/image.env
+ExecStart=/usr/local/bin/bun src/index.ts
+Restart=on-failure
+RestartSec=5
+MemoryMax=300M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/matrummet-dev/uploads
+SyslogIdentifier=matrummet-dev-image
+
+[Install]
+WantedBy=multi-user.target
