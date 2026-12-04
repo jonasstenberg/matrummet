@@ -51,7 +51,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
 const fetchData = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ page: z.number() }))
+  .validator(z.object({ page: z.number() }))
   .handler(async ({ data }) => {
     // Runs on server — access env vars, DB, etc.
     return { items: await getItems(data.page) }
@@ -80,7 +80,7 @@ function MyPage() {
 import { actionAuthMiddleware } from '@/lib/middleware'
 
 const saveFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ name: z.string() }))
+  .validator(z.object({ name: z.string() }))
   .middleware([actionAuthMiddleware])
   .handler(async ({ data, context }) => {
     if (!context.postgrestToken) return { error: 'Unauthorized' }

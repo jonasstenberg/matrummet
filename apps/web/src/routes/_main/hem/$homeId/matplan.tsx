@@ -6,7 +6,7 @@ import { getMealPlan, listMealPlans } from '@/lib/meal-plan-actions'
 import { MealPlanClient } from '@/components/meal-plan/meal-plan-client'
 
 const fetchHomeMealPlan = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ homeId: z.string() }))
+  .validator(z.object({ homeId: z.string() }))
   .handler(async ({ data: { homeId } }) => {
     const homes = await getUserHomes()
     const homeName = homes.find((h) => h.home_id === homeId)?.home_name

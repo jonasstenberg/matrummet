@@ -10,7 +10,7 @@ import { env } from '@/lib/env'
 
 const createBookShareLinkFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ expiresDays: z.number().optional() }))
+  .validator(z.object({ expiresDays: z.number().optional() }))
   .handler(async ({ data, context }): Promise<{ token: string; url: string; expires_at: string | null } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'book-share' })
@@ -58,7 +58,7 @@ const createBookShareLinkFn = createServerFn({ method: 'POST' })
 
 const getBookShareInfoFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ shareToken: z.string() }))
+  .validator(z.object({ shareToken: z.string() }))
   .handler(async ({ data, context }): Promise<BookShareInfo | null> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'book-share' })
@@ -93,7 +93,7 @@ const getBookShareInfoFn = createServerFn({ method: 'GET' })
 
 const acceptBookShareFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ shareToken: z.string() }))
+  .validator(z.object({ shareToken: z.string() }))
   .handler(async ({ data, context }): Promise<{ sharer_name: string; sharer_id: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'book-share' })
@@ -143,7 +143,7 @@ const acceptBookShareFn = createServerFn({ method: 'POST' })
 
 const revokeBookShareLinkFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ shareToken: z.string() }))
+  .validator(z.object({ shareToken: z.string() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'book-share' })
@@ -207,7 +207,7 @@ const getSharedBooksFn = createServerFn({ method: 'GET' })
 
 const removeBookShareConnectionFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ connectionId: z.string() }))
+  .validator(z.object({ connectionId: z.string() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'book-share' })

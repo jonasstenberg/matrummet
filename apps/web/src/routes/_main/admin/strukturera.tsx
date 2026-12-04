@@ -97,7 +97,7 @@ function extractGroupNames(recipe: RecipeWithGroups): string[] {
 }
 
 const fetchRestructureData = createServerFn({ method: 'GET' })
-  .inputValidator(
+  .validator(
     z.object({ page: z.number(), search: z.string(), mode: z.string() }),
   )
   .handler(async ({ data }): Promise<PaginatedResponse> => {

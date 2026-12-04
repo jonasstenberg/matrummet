@@ -7,7 +7,7 @@ import { generateRecipeJsonLd } from '@/lib/recipe-json-ld'
 import { RecipeDetailWithActions } from '@/components/recipe-detail-with-actions'
 
 const fetchRecipe = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data: { id } }) => {
     const session = await getSession()
     const token = session ? await signPostgrestToken(session.email) : undefined

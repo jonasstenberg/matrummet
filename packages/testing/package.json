@@ -43,11 +43,11 @@
   "devDependencies": {
     "@matrummet/eslint": "workspace:*",
     "@matrummet/tsconfig": "workspace:*",
-    "@types/node": "^24.19.1",
+    "@types/node": "^24.19.4",
     "eslint": "^9.39.5",
-    "prettier": "^3.9.9",
+    "prettier": "^3.10.2",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "vitest": "^5.0.3"

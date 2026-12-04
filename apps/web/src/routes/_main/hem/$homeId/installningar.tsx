@@ -5,7 +5,7 @@ import { getUserHomes, getHomeInfo } from '@/lib/home-api'
 import { HomeSettingsClient } from '@/components/home-settings-client'
 
 const fetchHomeSettings = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ homeId: z.string() }))
+  .validator(z.object({ homeId: z.string() }))
   .handler(async ({ data: { homeId } }) => {
     const homes = await getUserHomes()
     const currentHome = homes.find((h) => h.home_id === homeId)

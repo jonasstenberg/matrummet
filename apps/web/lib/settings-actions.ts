@@ -64,7 +64,7 @@ const getApiKeysFn = createServerFn({ method: 'GET' })
 
 const createApiKeyFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.string())
+  .validator(z.string())
   .handler(async ({ data, context }): Promise<{ apiKey: string; prefix: string; id: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'settings' })
@@ -109,7 +109,7 @@ const createApiKeyFn = createServerFn({ method: 'POST' })
 
 const revokeApiKeyFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.string())
+  .validator(z.string())
   .handler(async ({ data, context }): Promise<{ success: true } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'settings' })
@@ -148,7 +148,7 @@ export interface UpdateProfileState {
 
 const updateProfileFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ name: z.string() }))
+  .validator(z.object({ name: z.string() }))
   .handler(async ({ data, context }): Promise<UpdateProfileState> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'settings' })

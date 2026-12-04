@@ -5,7 +5,7 @@ import { getAdminUnits } from '@/lib/admin-api'
 import { EnheterClient } from '@/components/enheter-client'
 
 const fetchAdminUnits = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ page: z.number(), search: z.string() }))
+  .validator(z.object({ page: z.number(), search: z.string() }))
   .handler(async ({ data }) => {
     return getAdminUnits({ page: data.page, search: data.search })
   })

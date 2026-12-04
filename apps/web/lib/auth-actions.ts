@@ -21,7 +21,7 @@ export interface LoginState {
 }
 
 export const loginFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ email: z.string(), password: z.string(), returnUrl: z.string().optional() }))
+  .validator(z.object({ email: z.string(), password: z.string(), returnUrl: z.string().optional() }))
   .handler(async ({ data }): Promise<LoginState> => {
     const result = loginInputSchema.safeParse({
       email: data.email,
@@ -69,7 +69,7 @@ export interface ResetPasswordState {
 }
 
 export const requestPasswordResetFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ email: z.string() }))
+  .validator(z.object({ email: z.string() }))
   .handler(async ({ data }): Promise<ResetPasswordState> => {
     const result = emailSchema.safeParse({ email: data.email })
 
@@ -123,7 +123,7 @@ const RESET_ERROR_MESSAGES: Record<string, string> = {
 }
 
 export const completeResetPasswordFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ token: z.string(), password: z.string() }))
+  .validator(z.object({ token: z.string(), password: z.string() }))
   .handler(async ({ data }): Promise<CompleteResetPasswordState> => {
     try {
       if (!data.token || !UUID_REGEX.test(data.token)) {
@@ -180,7 +180,7 @@ export interface SignupState {
 }
 
 export const signupFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ name: z.string(), email: z.string(), password: z.string(), confirmPassword: z.string(), returnUrl: z.string().optional() }))
+  .validator(z.object({ name: z.string(), email: z.string(), password: z.string(), confirmPassword: z.string(), returnUrl: z.string().optional() }))
   .handler(async ({ data }): Promise<SignupState> => {
     const result = signupInputSchema.safeParse({
       name: data.name,
@@ -240,7 +240,7 @@ export interface ChangePasswordState {
 }
 
 export const changePasswordFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ oldPassword: z.string(), newPassword: z.string(), confirmNewPassword: z.string() }))
+  .validator(z.object({ oldPassword: z.string(), newPassword: z.string(), confirmNewPassword: z.string() }))
   .middleware([actionAuthMiddleware])
   .handler(async ({ data, context }): Promise<ChangePasswordState> => {
     const { postgrestToken, logger: requestLogger } = context
@@ -316,7 +316,7 @@ export interface DeleteAccountState {
 }
 
 export const deleteAccountFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ password: z.string().optional(), deleteData: z.boolean().optional() }))
+  .validator(z.object({ password: z.string().optional(), deleteData: z.boolean().optional() }))
   .middleware([actionAuthMiddleware])
   .handler(async ({ data, context }): Promise<DeleteAccountState> => {
     const { postgrestToken, logger: requestLogger } = context

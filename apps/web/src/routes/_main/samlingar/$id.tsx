@@ -10,7 +10,7 @@ import { CollectionDetail } from '@/components/collection-detail'
 const PAGE_SIZE = 24
 
 const fetchCollection = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data: { id } }) => {
     const session = await getSession()
     const [collections, recipeResult, groupedCategories, pantryResult] =

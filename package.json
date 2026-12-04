@@ -30,11 +30,10 @@
     "check:typecheck": "bash scripts/check.sh 'Types' 'pnpm typecheck'"
   },
   "devDependencies": {
-    "jose": "^6.2.12",
-    "vitest": "^5.0.3",
-    "@types/node": "^24.19.1"
+    "@types/node": "^24.19.4",
+    "jose": "^6.2.19",
+    "vitest": "^5.1.2"
   },
-  "dependencies": {},
   "engines": {
     "node": "^24.16.0"
   },

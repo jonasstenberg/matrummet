@@ -6,7 +6,7 @@ import { generateRecipeJsonLd } from '@/lib/recipe-json-ld'
 import { SharedRecipeView } from '@/components/shared-recipe-view'
 
 const fetchSharedRecipe = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ token: z.string() }))
+  .validator(z.object({ token: z.string() }))
   .handler(async ({ data: { token } }) => {
     const recipe = await getSharedRecipe(token)
     const { env } = await import('@/lib/env')

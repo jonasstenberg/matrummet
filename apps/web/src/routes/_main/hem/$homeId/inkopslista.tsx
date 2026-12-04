@@ -9,7 +9,7 @@ import { getShoppingList } from '@/lib/api'
 import { ShoppingListPageClient } from '@/components/shopping-list-page-client'
 
 const fetchShoppingList = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ homeId: z.string(), list: z.string().optional() }))
+  .validator(z.object({ homeId: z.string(), list: z.string().optional() }))
   .handler(async ({ data: { homeId, list: listParam } }) => {
     // Session is guaranteed by beforeLoad, but we need it here for the token
     const session = await getSession()

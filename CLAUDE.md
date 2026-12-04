@@ -259,7 +259,7 @@ export const Route = createFileRoute('/_main/')({
 
 ```ts
 const myFn = createServerFn({ method: 'POST' })
-  .inputValidator(zodSchema)
+  .validator(zodSchema)
   .middleware([actionAuthMiddleware])
   .handler(async ({ data, context }) => { ... })
 ```

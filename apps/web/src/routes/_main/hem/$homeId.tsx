@@ -6,7 +6,7 @@ import { getUserHomes } from '@/lib/home-api'
 import { HomeProvider } from '@/lib/home-context'
 
 const fetchHome = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ homeId: z.string() }))
+  .validator(z.object({ homeId: z.string() }))
   .handler(async ({ data: { homeId } }) => {
     const homes = await getUserHomes()
     const home = homes.find((h) => h.home_id === homeId)
