@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useTransition } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { useRouter } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -80,12 +81,12 @@ export function MatvarorClient({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
   // Update local state when initialData changes (e.g., after navigation)
-  useEffect(() => {
+  if (useChanged(initialData)) {
     setFoods(initialData.items)
     setTotal(initialData.total)
     setTotalPages(initialData.totalPages)
     setSelectedIds(new Set())
-  }, [initialData])
+  }
 
   // Debounce for search
   const searchTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined)
@@ -416,14 +417,17 @@ export function MatvarorClient({
   }
 
   // Debounced alias search
-  useEffect(() => {
-    if (!aliasSearchQuery.trim()) {
-      setAliasSearchResults([])
-      setAliasSearchLoading(false)
-      return
-    }
+  const aliasQueryChanged = useChanged(aliasSearchQuery)
+  const aliasFoodChanged = useChanged(aliasDialogFood?.id)
+  if (aliasQueryChanged || aliasFoodChanged) {
+    const hasQuery = aliasSearchQuery.trim() !== ''
+    if (!hasQuery) setAliasSearchResults([])
+    setAliasSearchLoading(hasQuery)
+  }
 
-    setAliasSearchLoading(true)
+  useEffect(() => {
+    if (!aliasSearchQuery.trim()) return
+
     clearTimeout(aliasSearchTimeoutRef.current)
     aliasSearchTimeoutRef.current = setTimeout(async () => {
       try {

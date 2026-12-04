@@ -1,5 +1,6 @@
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useChanged } from "@/lib/hooks/use-changed";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,7 +32,7 @@ import {
 } from "@/lib/actions";
 import { useIsMobile } from "@/lib/hooks/use-media-query";
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { IngredientChecklist } from "./ingredient-checklist";
 import { RecipeServingsScaler } from "./recipe-servings-scaler";
 import { ShoppingListSelector } from "./shopping-list-selector";
@@ -61,17 +62,29 @@ export function AddToShoppingListDialog({
   const [isCreatingList, setIsCreatingList] = useState(false);
   const [newListName, setNewListName] = useState("");
 
-  const hasInitializedSelection = useRef(false);
-
   // Filter lists by selected home
   const lists = useMemo(
     () => allLists.filter((l) => l.home_id === selectedHomeId),
     [allLists, selectedHomeId]
   );
 
+  const openChanged = useChanged(open, false);
+  const homeChanged = useChanged(selectedHomeId);
+  if (open && (openChanged || homeChanged)) setIsLoadingLists(true);
+
+  // Preselect what is missing from the pantry each time the dialog opens
+  if (open && openChanged && recipe.ingredients.some((i) => i.in_pantry)) {
+    setSelectedIngredients(
+      new Set(
+        recipe.ingredients
+          .filter((i) => !i.in_pantry)
+          .map((i) => i.id ?? i.name)
+      )
+    );
+  }
+
   useEffect(() => {
     if (open) {
-      setIsLoadingLists(true);
       getUserShoppingLists()
         .then((result) => {
           if (!("error" in result)) {
@@ -85,25 +98,8 @@ export function AddToShoppingListDialog({
           }
         })
         .finally(() => setIsLoadingLists(false));
-
-      hasInitializedSelection.current = false;
     }
   }, [open, selectedHomeId]);
-
-  useEffect(() => {
-    if (open && !hasInitializedSelection.current) {
-      const hasPantryData = recipe.ingredients.some((i) => i.in_pantry);
-      if (hasPantryData) {
-        const missingIngredients = recipe.ingredients.filter(
-          (i) => !i.in_pantry
-        );
-        setSelectedIngredients(
-          new Set(missingIngredients.map((i) => i.id ?? i.name))
-        );
-      }
-      hasInitializedSelection.current = true;
-    }
-  }, [open, recipe.ingredients]);
 
   const scaleFactor = originalServings > 0 ? servings / originalServings : 1;
   const maxServings = Math.max(originalServings * 3, 12);

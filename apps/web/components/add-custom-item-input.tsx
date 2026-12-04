@@ -1,5 +1,6 @@
 
 import { useState, useCallback, useRef, useEffect, useTransition } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { toast } from 'sonner'
 import { Loader2, Plus } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -47,14 +48,15 @@ export function AddCustomItemInput({ listId, onItemAdded, homeId }: AddCustomIte
     }
   }, [])
 
+  if (useChanged(inputValue) && !inputValue) {
+    setSuggestions([])
+    setIsLoadingSuggestions(false)
+  }
+
   useEffect(() => {
     clearTimeout(debounceRef.current)
 
-    if (!inputValue) {
-      setSuggestions([])
-      setIsLoadingSuggestions(false)
-      return
-    }
+    if (!inputValue) return
 
     debounceRef.current = setTimeout(() => {
       fetchSuggestions(inputValue)

@@ -1,17 +1,18 @@
-import { useState, useRef, useEffect, useTransition } from 'react'
+import { useState, useRef, useTransition } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
+import { SortableHeader } from '@/components/sortable-header'
 import { useRouter, Link } from '@tanstack/react-router'
 import { Input } from '@/components/ui/input'
 import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Search, ChevronUp, ChevronDown } from '@/lib/icons'
+import { Search } from '@/lib/icons'
 import {
   Pagination,
   PaginationContent,
@@ -48,11 +49,11 @@ export function ReceptClient({
   const [total, setTotal] = useState(initialData.total)
   const [totalPages, setTotalPages] = useState(initialData.totalPages)
 
-  useEffect(() => {
+  if (useChanged(initialData)) {
     setRecipes(initialData.items)
     setTotal(initialData.total)
     setTotalPages(initialData.totalPages)
-  }, [initialData])
+  }
 
   const searchTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
@@ -96,6 +97,8 @@ export function ReceptClient({
     }
   }
 
+  const sortProps = { sortBy, sortDir, onSort: handleSort }
+
   function getPageNumbers() {
     const pages: (number | 'ellipsis')[] = []
     const maxVisiblePages = 5
@@ -126,29 +129,6 @@ export function ReceptClient({
     }
 
     return pages
-  }
-
-  function SortableHeader({ field, children, className }: { field: RecipeSortField; children: React.ReactNode; className?: string }) {
-    const active = sortBy === field
-    return (
-      <TableHead className={className}>
-        <button
-          onClick={() => handleSort(field)}
-          className="inline-flex items-center gap-1 hover:text-foreground"
-        >
-          {children}
-          {active ? (
-            sortDir === 'asc' ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )
-          ) : (
-            <ChevronDown className="h-3.5 w-3.5 opacity-0 group-hover:opacity-30" />
-          )}
-        </button>
-      </TableHead>
-    )
   }
 
   return (
@@ -219,9 +199,9 @@ export function ReceptClient({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <SortableHeader field="name">Namn</SortableHeader>
-                    <SortableHeader field="owner">Ägare</SortableHeader>
-                    <SortableHeader field="date_published">Publicerad</SortableHeader>
+                    <SortableHeader field="name" {...sortProps}>Namn</SortableHeader>
+                    <SortableHeader field="owner" {...sortProps}>Ägare</SortableHeader>
+                    <SortableHeader field="date_published" {...sortProps}>Publicerad</SortableHeader>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

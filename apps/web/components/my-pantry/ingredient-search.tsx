@@ -1,5 +1,6 @@
 
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { Loader2, Plus, Check, CalendarDays } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import type { SelectedIngredient } from '@/lib/ingredient-search-types'
@@ -54,14 +55,15 @@ export function IngredientSearch({
     }
   }, [])
 
+  if (useChanged(inputValue) && !inputValue) {
+    setSuggestions([])
+    setIsLoadingSuggestions(false)
+  }
+
   useEffect(() => {
     clearTimeout(debounceRef.current)
 
-    if (!inputValue) {
-      setSuggestions([])
-      setIsLoadingSuggestions(false)
-      return
-    }
+    if (!inputValue) return
 
     debounceRef.current = setTimeout(() => {
       fetchSuggestions(inputValue)

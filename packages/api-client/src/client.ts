@@ -6,22 +6,15 @@ import type {
   ShoppingListItem,
   ShoppingList,
 } from '@matrummet/types/types'
-import type { TokenStorage } from './token-storage'
-import { signToken, signPostgrestToken, verifyToken, sha256Hex, randomHex } from './auth'
-import type { JWTPayload } from './auth'
 
-/** Mobile/client config — manages its own JWT tokens via storage. */
-export interface PostgrestClientConfig {
-  postgrestUrl: string
-  /** Base URL of the web app API (e.g. https://matrummet.se), for refresh endpoint. */
-  apiUrl: string
-  jwtSecret: string
-  postgrestJwtSecret: string
-  tokenStorage: TokenStorage
+export interface JWTPayload {
+  email: string
+  name: string
+  role?: 'user' | 'admin'
 }
 
-/** Server config — uses a pre-made PostgREST token from middleware. */
-export interface ServerPostgrestConfig {
+/** Uses a PostgREST token issued by the server; the client never signs tokens. */
+export interface PostgrestClientConfig {
   postgrestUrl: string
   postgrestToken: string
   session: JWTPayload
@@ -37,235 +30,28 @@ export interface RecipeQueryOptions {
 }
 
 export class PostgrestClient {
-  private postgrestUrl: string
-  // Resolved auth functions (set once in constructor)
-  private getAuthHeadersFn: () => Promise<Record<string, string>>
-  private getCurrentUserFn: () => Promise<JWTPayload | null>
-  // Lifecycle hooks (mobile sets these, server leaves them null)
-  private onTokenUpdated: ((payload: JWTPayload) => Promise<void>) | null
-  private onTokenCleared: (() => Promise<void>) | null
-  // Token storage reference (mobile only, null in server mode)
-  private tokenStorage: TokenStorage | null
-  // Mobile refresh support
-  private refreshTokensFn: (() => Promise<boolean>) | null
-  private isRefreshing = false
-  private refreshPromise: Promise<boolean> | null = null
+  private readonly postgrestUrl: string
+  private readonly postgrestToken: string
+  private readonly session: JWTPayload
 
-  constructor(config: PostgrestClientConfig | ServerPostgrestConfig) {
+  constructor(config: PostgrestClientConfig) {
     this.postgrestUrl = config.postgrestUrl
-    this.refreshTokensFn = null
-
-    if ('postgrestToken' in config) {
-      // Server mode: pre-authenticated, no token management
-      const { postgrestToken, session } = config
-      this.getAuthHeadersFn = async () => ({
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${postgrestToken}`,
-      })
-      this.getCurrentUserFn = async () => session
-      this.onTokenUpdated = null
-      this.onTokenCleared = null
-      this.tokenStorage = null
-    } else {
-      // Mobile mode: manages tokens via storage
-      const { apiUrl, jwtSecret, postgrestJwtSecret, tokenStorage } = config
-      this.tokenStorage = tokenStorage
-
-      this.getCurrentUserFn = async () => {
-        const token = await tokenStorage.getAppToken()
-        if (!token) return null
-        return verifyToken(token, jwtSecret)
-      }
-
-      this.getAuthHeadersFn = async () => {
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-        const user = await this.getCurrentUserFn()
-        if (user) {
-          const pgToken = await signPostgrestToken(user.email, user.role, postgrestJwtSecret)
-          headers['Authorization'] = `Bearer ${pgToken}`
-        }
-        return headers
-      }
-
-      this.onTokenUpdated = async (payload: JWTPayload) => {
-        const token = await signToken(payload, jwtSecret)
-        await tokenStorage.setAppToken(token)
-      }
-
-      this.onTokenCleared = async () => {
-        await tokenStorage.removeAppToken()
-        await tokenStorage.removeRefreshToken()
-      }
-
-      // Refresh function: call the web app's /api/auth/refresh endpoint
-      this.refreshTokensFn = async () => {
-        const refreshToken = await tokenStorage.getRefreshToken()
-        if (!refreshToken) return false
-
-        try {
-          const res = await fetch(`${apiUrl}/api/auth/refresh`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refresh_token: refreshToken }),
-          })
-
-          if (!res.ok) {
-            // Refresh failed — clear tokens
-            await tokenStorage.removeAppToken()
-            await tokenStorage.removeRefreshToken()
-            return false
-          }
-
-          const data = await res.json()
-          if (data.access_token) {
-            await tokenStorage.setAppToken(data.access_token)
-            // refresh_token is omitted when a concurrent refresh already
-            // rotated the token — keep the stored one in that case
-            if (data.refresh_token) {
-              await tokenStorage.setRefreshToken(data.refresh_token)
-            }
-            return true
-          }
-
-          return false
-        } catch {
-          return false
-        }
-      }
-    }
+    this.postgrestToken = config.postgrestToken
+    this.session = config.session
   }
 
-  // ---- Auth ----
-
-  async login(email: string, password: string): Promise<JWTPayload> {
-    const res = await fetch(`${this.postgrestUrl}/rpc/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ login_email: email, login_password: password }),
-    })
-
-    if (!res.ok) {
-      const errorText = await res.text()
-      throw new Error(errorText || 'Login failed')
+  private getAuthHeaders(homeId?: string): Record<string, string> {
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${this.postgrestToken}`,
+      ...(homeId ? { 'X-Active-Home-Id': homeId } : {}),
     }
-
-    const data = await res.json()
-    const payload: JWTPayload = {
-      email: data.email,
-      name: data.name,
-      role: data.role === 'admin' ? 'admin' : 'user',
-    }
-
-    if (this.onTokenUpdated) {
-      await this.onTokenUpdated(payload)
-      await this.createAndStoreRefreshToken(payload.email)
-    }
-
-    return payload
-  }
-
-  async signup(name: string, email: string, password: string): Promise<JWTPayload> {
-    const res = await fetch(`${this.postgrestUrl}/rpc/signup`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_name: name, p_email: email, p_password: password }),
-    })
-
-    if (!res.ok) {
-      const errorText = await res.text()
-      throw new Error(errorText || 'Signup failed')
-    }
-
-    const data = await res.json()
-    const payload: JWTPayload = {
-      email: data.email,
-      name: data.name,
-      role: 'user',
-    }
-
-    if (this.onTokenUpdated) {
-      await this.onTokenUpdated(payload)
-      await this.createAndStoreRefreshToken(payload.email)
-    }
-
-    return payload
-  }
-
-  async logout(): Promise<void> {
-    if (this.onTokenCleared) {
-      await this.onTokenCleared()
-    }
-  }
-
-  /**
-   * Attempt to refresh tokens using the stored refresh token.
-   * Coalesces concurrent refresh calls to avoid race conditions.
-   * Returns true if refresh succeeded, false otherwise.
-   */
-  async refreshTokens(): Promise<boolean> {
-    if (!this.refreshTokensFn) return false
-
-    // Coalesce concurrent refresh calls
-    if (this.isRefreshing && this.refreshPromise) {
-      return this.refreshPromise
-    }
-
-    this.isRefreshing = true
-    this.refreshPromise = this.refreshTokensFn().finally(() => {
-      this.isRefreshing = false
-      this.refreshPromise = null
-    })
-
-    return this.refreshPromise
-  }
-
-  async getCurrentUser(): Promise<JWTPayload | null> {
-    return this.getCurrentUserFn()
-  }
-
-  // ---- Private ----
-
-  /**
-   * Create a refresh token via PostgREST and store it in token storage.
-   * Only used in mobile mode where we manage tokens client-side.
-   */
-  private async createAndStoreRefreshToken(userEmail: string): Promise<void> {
-    if (!this.tokenStorage) return
-
-    try {
-      const raw = randomHex()
-      const hash = sha256Hex(raw)
-      const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
-
-      const headers = await this.getAuthHeadersFn()
-      await fetch(`${this.postgrestUrl}/rpc/create_refresh_token`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          p_user_email: userEmail,
-          p_token_hash: hash,
-          p_expires_at: expiresAt,
-        }),
-      })
-
-      await this.tokenStorage.setRefreshToken(raw)
-    } catch {
-      // Non-fatal: user can still use access token until it expires
-    }
-  }
-
-  private async getAuthHeaders(homeId?: string): Promise<Record<string, string>> {
-    const headers = await this.getAuthHeadersFn()
-    if (homeId) {
-      headers['X-Active-Home-Id'] = homeId
-    }
-    return headers
   }
 
   // ---- Recipes ----
 
   async getRecipes(options?: RecipeQueryOptions): Promise<Recipe[]> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
 
     if (options?.search) {
       const res = await fetch(`${this.postgrestUrl}/rpc/search_recipes`, {
@@ -332,7 +118,7 @@ export class PostgrestClient {
   }
 
   async getRecipe(id: string): Promise<Recipe | null> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const hasAuth = 'Authorization' in headers
 
     const view = hasAuth ? 'user_recipes' : 'featured_recipes'
@@ -377,7 +163,7 @@ export class PostgrestClient {
   }
 
   async createRecipe(input: CreateRecipeInput): Promise<string> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const res = await fetch(`${this.postgrestUrl}/rpc/insert_recipe`, {
       method: 'POST',
       headers,
@@ -408,7 +194,7 @@ export class PostgrestClient {
   }
 
   async updateRecipe(input: UpdateRecipeInput): Promise<void> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const res = await fetch(`${this.postgrestUrl}/rpc/update_recipe`, {
       method: 'POST',
       headers,
@@ -437,7 +223,7 @@ export class PostgrestClient {
   }
 
   async deleteRecipe(recipeId: string): Promise<void> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const res = await fetch(`${this.postgrestUrl}/recipes?id=eq.${recipeId}`, {
       method: 'DELETE',
       headers,
@@ -448,7 +234,7 @@ export class PostgrestClient {
   // ---- Likes ----
 
   async getLikedRecipes(options?: Omit<RecipeQueryOptions, 'owner' | 'ownerIds'>): Promise<Recipe[]> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
 
     if (options?.search) {
       const res = await fetch(`${this.postgrestUrl}/rpc/search_liked_recipes`, {
@@ -493,7 +279,7 @@ export class PostgrestClient {
   }
 
   async toggleRecipeLike(recipeId: string): Promise<void> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const res = await fetch(`${this.postgrestUrl}/rpc/toggle_recipe_like`, {
       method: 'POST',
       headers,
@@ -505,7 +291,7 @@ export class PostgrestClient {
   // ---- Shopping List ----
 
   async getShoppingList(listId?: string, homeId?: string): Promise<ShoppingListItem[]> {
-    const headers = await this.getAuthHeaders(homeId)
+    const headers = this.getAuthHeaders(homeId)
 
     const params = new URLSearchParams()
     params.set('order', 'is_checked.asc,sort_order.asc')
@@ -517,7 +303,7 @@ export class PostgrestClient {
   }
 
   async getUserShoppingLists(homeId?: string): Promise<ShoppingList[]> {
-    const headers = await this.getAuthHeaders(homeId)
+    const headers = this.getAuthHeaders(homeId)
 
     const res = await fetch(`${this.postgrestUrl}/rpc/get_user_shopping_lists`, {
       method: 'POST',
@@ -529,7 +315,7 @@ export class PostgrestClient {
   }
 
   async toggleShoppingListItem(itemId: string): Promise<void> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const res = await fetch(`${this.postgrestUrl}/rpc/toggle_shopping_list_item`, {
       method: 'POST',
       headers,
@@ -539,7 +325,7 @@ export class PostgrestClient {
   }
 
   async clearCheckedItems(listId?: string): Promise<void> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const res = await fetch(`${this.postgrestUrl}/rpc/clear_checked_items`, {
       method: 'POST',
       headers,
@@ -549,7 +335,7 @@ export class PostgrestClient {
   }
 
   async addCustomShoppingListItem(name: string, listId?: string): Promise<void> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const res = await fetch(`${this.postgrestUrl}/rpc/add_custom_shopping_list_item`, {
       method: 'POST',
       headers,
@@ -561,12 +347,9 @@ export class PostgrestClient {
   // ---- Settings ----
 
   async updateProfile(name: string): Promise<JWTPayload> {
-    const user = await this.getCurrentUser()
-    if (!user) throw new Error('Not authenticated')
-
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const res = await fetch(
-      `${this.postgrestUrl}/users?email=eq.${encodeURIComponent(user.email)}`,
+      `${this.postgrestUrl}/users?email=eq.${encodeURIComponent(this.session.email)}`,
       {
         method: 'PATCH',
         headers: { ...headers, 'Prefer': 'return=representation' },
@@ -582,29 +365,20 @@ export class PostgrestClient {
     const updated: Array<{ email: string; name: string; role: string }> = await res.json()
     if (!updated[0]) throw new Error('Användaren hittades inte')
 
-    const payload: JWTPayload = {
+    return {
       email: updated[0].email,
       name: updated[0].name,
       role: updated[0].role === 'admin' ? 'admin' : 'user',
     }
-
-    if (this.onTokenUpdated) {
-      await this.onTokenUpdated(payload)
-    }
-
-    return payload
   }
 
   async changePassword(oldPassword: string, newPassword: string): Promise<void> {
-    const user = await this.getCurrentUser()
-    if (!user) throw new Error('Not authenticated')
-
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const res = await fetch(`${this.postgrestUrl}/rpc/reset_password`, {
       method: 'POST',
       headers,
       body: JSON.stringify({
-        p_email: user.email,
+        p_email: this.session.email,
         p_old_password: oldPassword,
         p_new_password: newPassword,
       }),
@@ -623,7 +397,7 @@ export class PostgrestClient {
   }
 
   async deleteAccount(password?: string): Promise<void> {
-    const headers = await this.getAuthHeaders()
+    const headers = this.getAuthHeaders()
     const res = await fetch(`${this.postgrestUrl}/rpc/delete_account`, {
       method: 'POST',
       headers,
@@ -642,10 +416,6 @@ export class PostgrestClient {
         throw new Error('Lösenord krävs')
       }
       throw new Error(errorText || 'Kunde inte radera kontot')
-    }
-
-    if (this.onTokenCleared) {
-      await this.onTokenCleared()
     }
   }
 }

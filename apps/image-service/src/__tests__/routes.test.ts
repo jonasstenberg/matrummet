@@ -108,7 +108,7 @@ function createImageFormData(
 describe("handleHealth", () => {
   it('returns { status: "ok" }', async () => {
     const response = handleHealth();
-    const body = await response.json();
+    const body = (await response.json()) as { status: string };
 
     expect(response.status).toBe(200);
     expect(body).toEqual({ status: "ok" });
@@ -133,7 +133,7 @@ describe("handleUpload", () => {
     });
 
     const response = await handleUpload(request, mockLogger);
-    const body = await response.json();
+    const body = (await response.json()) as { error: string };
 
     expect(response.status).toBe(401);
     expect(body.error).toBe("Unauthorized");
@@ -161,7 +161,7 @@ describe("handleUpload", () => {
     });
 
     const response = await handleUpload(request, mockLogger);
-    const body = await response.json();
+    const body = (await response.json()) as { error: string };
 
     expect(response.status).toBe(400);
     expect(body.error).toContain("fil");
@@ -179,7 +179,7 @@ describe("handleUpload", () => {
     });
 
     const response = await handleUpload(request, mockLogger);
-    const body = await response.json();
+    const body = (await response.json()) as { error: string };
 
     expect(response.status).toBe(400);
     expect(body.error).toContain("bild");
@@ -196,7 +196,7 @@ describe("handleUpload", () => {
     });
 
     const response = await handleUpload(request, mockLogger);
-    const body = await response.json();
+    const body = (await response.json()) as { filename: string };
 
     expect(response.status).toBe(200);
     expect(body.filename).toMatch(
@@ -215,7 +215,7 @@ describe("handleUpload", () => {
     });
 
     const response = await handleUpload(request, mockLogger);
-    const body = await response.json();
+    const body = (await response.json()) as { filename: string };
     const imageDir = join(DATA_DIR, body.filename);
 
     expect(existsSync(imageDir)).toBe(true);
@@ -398,7 +398,7 @@ describe("handleDelete", () => {
     });
 
     const response = await handleDelete(request, "some-id", mockLogger);
-    const body = await response.json();
+    const body = (await response.json()) as { error: string };
 
     expect(response.status).toBe(401);
     expect(body.error).toBe("Unauthorized");
@@ -421,7 +421,7 @@ describe("handleDelete", () => {
     });
 
     const response = await handleDelete(request, "../etc", mockLogger);
-    const body = await response.json();
+    const body = (await response.json()) as { error: string };
 
     expect(response.status).toBe(400);
     expect(body.error).toContain("Invalid");
@@ -453,7 +453,7 @@ describe("handleDelete", () => {
     });
 
     const response = await handleDelete(request, imageId, mockLogger);
-    const body = await response.json();
+    const body = (await response.json()) as { error: string };
 
     expect(response.status).toBe(200);
     expect(body).toEqual({ success: true });
@@ -474,7 +474,7 @@ describe("handleDelete", () => {
       "non-existent-image-id",
       mockLogger,
     );
-    const body = await response.json();
+    const body = (await response.json()) as { error: string };
 
     expect(response.status).toBe(200);
     expect(body).toEqual({ success: true });

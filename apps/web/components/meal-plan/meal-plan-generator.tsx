@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { format } from 'date-fns'
 import { sv } from 'date-fns/locale'
 import { Button } from '@/components/ui/button'
@@ -84,11 +85,10 @@ export function MealPlanGenerator({
   const [calendarOpen, setCalendarOpen] = useState(false)
 
   // Progressive loading messages
+  if (useChanged(isLoading) && !isLoading) setLoadingMessageIndex(0)
+
   useEffect(() => {
-    if (!isLoading) {
-      setLoadingMessageIndex(0)
-      return
-    }
+    if (!isLoading) return
     const interval = setInterval(() => {
       setLoadingMessageIndex((i) => Math.min(i + 1, LOADING_MESSAGES.length - 1))
     }, 5000)

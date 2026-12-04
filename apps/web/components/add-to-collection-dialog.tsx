@@ -1,4 +1,5 @@
 import { useState, useEffect, useTransition } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { useRouter } from '@tanstack/react-router'
 import {
   Dialog,
@@ -41,13 +42,18 @@ export function AddToCollectionDialog({
   // Track whether any mutation happened so we can invalidate loaders on close.
   const [dirty, setDirty] = useState(false)
 
+  const openChanged = useChanged(open, false)
+  const recipeChanged = useChanged(recipeId)
+  if (open && (openChanged || recipeChanged)) {
+    setIsLoading(true)
+    setError(null)
+  }
+
   // Load the caller's collections (and which already contain the recipe).
   useEffect(() => {
     if (!open) return
 
     let cancelled = false
-    setIsLoading(true)
-    setError(null)
 
     getCollectionsForRecipe(recipeId)
       .then((result) => {

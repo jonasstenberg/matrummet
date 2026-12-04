@@ -26,8 +26,6 @@
     "docker:logs": "docker compose logs -f",
     "inbucket": "docker compose up -d inbucket",
     "inbucket:stop": "docker compose stop inbucket",
-    "android": "pnpm --filter matrummet-mobile exec expo run:android",
-    "ios": "pnpm --filter matrummet-mobile exec expo run:ios",
     "typecheck": "pnpm --filter @matrummet/shared --filter @matrummet/testing build && pnpm -r typecheck",
     "check:typecheck": "bash scripts/check.sh 'Types' 'pnpm typecheck'"
   },

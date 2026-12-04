@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { Link, getRouteApi, useRouter } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -171,44 +172,53 @@ export function AdminRestructureClient({ initialData }: AdminRestructureClientPr
   const skippedCount = recipes.filter(r => skippedIds.has(r.id)).length
   const remainingCount = recipes.filter(r => !skippedIds.has(r.id) && (!onlyWithoutInstructions || !r.hasInstructions)).length
 
-  const loadRecipes = useCallback(async () => {
-    try {
-      setLoading(true)
-      setError(null)
-
-      const params = new URLSearchParams({ page: page.toString() })
-      if (search) {
-        params.set('search', search)
-      }
-      if (includeInstructions && !includeIngredients) {
-        params.set('mode', 'all')
-      }
-
-      const response = await fetch(`/api/admin/restructure?${params}`)
-
-      if (response.status === 403) {
-        throw new Error('Du har inte behörighet')
-      }
-
-      if (!response.ok) {
-        throw new Error('Kunde inte ladda recept')
-      }
-
-      const data: PaginatedResponse = await response.json()
-      setRecipes(data.items)
-      setTotalPages(data.totalPages)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ett fel uppstod')
-    } finally {
-      setLoading(false)
+  const fetchRecipes = useCallback(async (): Promise<PaginatedResponse> => {
+    const params = new URLSearchParams({ page: page.toString() })
+    if (search) {
+      params.set('search', search)
     }
+    if (includeInstructions && !includeIngredients) {
+      params.set('mode', 'all')
+    }
+
+    const response = await fetch(`/api/admin/restructure?${params}`)
+
+    if (response.status === 403) {
+      throw new Error('Du har inte behörighet')
+    }
+
+    if (!response.ok) {
+      throw new Error('Kunde inte ladda recept')
+    }
+
+    return response.json()
   }, [page, search, includeIngredients, includeInstructions])
 
+  const loadRecipes = useCallback(
+    () =>
+      fetchRecipes()
+        .then((data) => {
+          setRecipes(data.items)
+          setTotalPages(data.totalPages)
+        })
+        .catch((err: unknown) => {
+          setError(err instanceof Error ? err.message : 'Ett fel uppstod')
+        })
+        .finally(() => setLoading(false)),
+    [fetchRecipes]
+  )
+
+  const usesInitialData =
+    page === initialData.page && search === '' && includeIngredients && !includeInstructions
+
+  if (useChanged(fetchRecipes) && !usesInitialData) {
+    setLoading(true)
+    setError(null)
+  }
+
   useEffect(() => {
-    if (page !== initialData.page || search !== '' || includeIngredients !== true || includeInstructions !== false) {
-      loadRecipes()
-    }
-  }, [page, search, includeIngredients, includeInstructions, loadRecipes, initialData.page])
+    if (!usesInitialData) void loadRecipes()
+  }, [usesInitialData, loadRecipes])
 
   async function handlePreview(recipe: RecipeItem, instructions?: string, ingFlag?: boolean, instrFlag?: boolean) {
     setSelectedRecipe(recipe)
@@ -278,6 +288,8 @@ export function AdminRestructureClient({ initialData }: AdminRestructureClientPr
       setPreviewData(null)
       setSelectedRecipe(null)
       setCustomInstructions('')
+      setLoading(true)
+      setError(null)
       await loadRecipes()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ett fel uppstod')

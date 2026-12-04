@@ -62,24 +62,24 @@ export function useImageUpload(options: UseImageUploadOptions = {}): UseImageUpl
   const { maxSize = DEFAULT_MAX_SIZE, initialFile = null } = options
 
   const [pendingFile, setPendingFile] = useState<File | null>(initialFile)
-  const [filePreview, setFilePreview] = useState<string | null>(null)
+  const [loadedPreview, setLoadedPreview] = useState<{ file: File; url: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   // Generate preview for pending file
   useEffect(() => {
-    if (!pendingFile) {
-      setFilePreview(null)
-      return
-    }
+    if (!pendingFile) return
 
     const reader = new FileReader()
     reader.onloadend = () => {
-      setFilePreview(reader.result as string)
+      setLoadedPreview({ file: pendingFile, url: reader.result as string })
     }
     reader.readAsDataURL(pendingFile)
 
     return () => reader.abort()
   }, [pendingFile])
+
+  const filePreview =
+    pendingFile && loadedPreview?.file === pendingFile ? loadedPreview.url : null
 
   const isImageUrl = useCallback((value: string | null | undefined): boolean => {
     if (!value) return false

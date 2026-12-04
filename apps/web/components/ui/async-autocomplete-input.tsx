@@ -1,5 +1,6 @@
 
 import * as React from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -40,8 +41,10 @@ export function AsyncAutocompleteInput({
   // Store fetchUrl and maxSuggestions in refs to avoid dependency changes
   const fetchUrlRef = useRef(fetchUrl)
   const maxSuggestionsRef = useRef(maxSuggestions)
-  fetchUrlRef.current = fetchUrl
-  maxSuggestionsRef.current = maxSuggestions
+  useEffect(() => {
+    fetchUrlRef.current = fetchUrl
+    maxSuggestionsRef.current = maxSuggestions
+  }, [fetchUrl, maxSuggestions])
 
   const fetchSuggestions = useCallback(
     async (query: string) => {
@@ -86,15 +89,16 @@ export function AsyncAutocompleteInput({
     []
   )
 
+  if (useChanged(value) && !value) {
+    setSuggestions([])
+    setIsLoading(false)
+  }
+
   // Debounced fetch effect
   useEffect(() => {
     clearTimeout(debounceTimeoutRef.current)
 
-    if (!value) {
-      setSuggestions([])
-      setIsLoading(false)
-      return
-    }
+    if (!value) return
 
     debounceTimeoutRef.current = setTimeout(() => {
       fetchSuggestions(value)

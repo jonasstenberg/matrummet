@@ -3,8 +3,10 @@ import { z } from "zod";
 import { rpcTool, type ToolDef } from "../tool.js";
 
 const mealEntry = z.object({
-  day_of_week: z.number().int().describe("0 = Monday … 6 = Sunday"),
-  meal_type: z.string().describe('Meal type, e.g. "dinner"'),
+  day_of_week: z.number().int().min(1).max(7).describe("1 = Monday … 7 = Sunday"),
+  meal_type: z
+    .enum(["frukost", "lunch", "middag", "mellanmal"])
+    .describe("frukost = breakfast, lunch, middag = dinner, mellanmal = snack"),
   recipe_id: z.string().optional().describe("Real recipe id (use this OR suggested_name)"),
   suggested_name: z.string().optional().describe("Free-text suggestion (non-recipe entry)"),
   suggested_description: z.string().optional().describe("Optional suggestion description"),
