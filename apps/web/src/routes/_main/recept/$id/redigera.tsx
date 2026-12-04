@@ -6,7 +6,7 @@ import { signPostgrestToken } from '@/lib/auth'
 import { EditRecipePage } from '@/components/edit-recipe-page'
 
 const fetchEditRecipe = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({
+  .validator(z.object({
     id: z.string(),
     email: z.string(),
     role: z.enum(['user', 'admin']).optional(),

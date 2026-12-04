@@ -6,7 +6,7 @@ import { getSession } from '@/lib/auth'
 import { AcceptCollectionShareView } from '@/components/accept-collection-share-view'
 
 const fetchCollectionShare = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ token: z.string() }))
+  .validator(z.object({ token: z.string() }))
   .handler(async ({ data: { token } }) => {
     const [info, session] = await Promise.all([
       getCollectionShareInfo(token),

@@ -18,7 +18,7 @@ const searchSchema = z.object({
 })
 
 const fetchSearchResults = createServerFn({ method: 'GET' })
-  .inputValidator(
+  .validator(
     z.object({
       q: z.string(),
       members: z.string(),

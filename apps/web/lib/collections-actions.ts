@@ -22,7 +22,7 @@ function authHeaders(token: string): Record<string, string> {
 
 const createCollectionFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(
+  .validator(
     z.object({
       name: z.string().min(1),
       description: z.string().optional(),
@@ -61,7 +61,7 @@ const createCollectionFn = createServerFn({ method: 'POST' })
 
 const updateCollectionFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string(),
       name: z.string().optional(),
@@ -101,7 +101,7 @@ const updateCollectionFn = createServerFn({ method: 'POST' })
 
 const deleteCollectionFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger } = context
     const log = logger.child({ module: 'collections' })
@@ -123,7 +123,7 @@ const deleteCollectionFn = createServerFn({ method: 'POST' })
 
 const addRecipeToCollectionFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ collectionId: z.string(), recipeId: z.string() }))
+  .validator(z.object({ collectionId: z.string(), recipeId: z.string() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger } = context
     const log = logger.child({ module: 'collections' })
@@ -150,7 +150,7 @@ const addRecipeToCollectionFn = createServerFn({ method: 'POST' })
 
 const removeRecipeFromCollectionFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ collectionId: z.string(), recipeId: z.string() }))
+  .validator(z.object({ collectionId: z.string(), recipeId: z.string() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger } = context
     const log = logger.child({ module: 'collections' })
@@ -173,7 +173,7 @@ const removeRecipeFromCollectionFn = createServerFn({ method: 'POST' })
 // Lazy read for the "Add to collection" dialog (which of the caller's collections contain the recipe).
 const getCollectionsForRecipeFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ recipeId: z.string() }))
+  .validator(z.object({ recipeId: z.string() }))
   .handler(async ({ data, context }): Promise<CollectionForRecipe[]> => {
     const { postgrestToken, logger } = context
     const log = logger.child({ module: 'collections' })
@@ -196,7 +196,7 @@ const getCollectionsForRecipeFn = createServerFn({ method: 'GET' })
 // Load-more for the collection browse page (next page of recipes via the limit-first RPC).
 const loadMoreCollectionRecipesFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ collectionId: z.string(), offset: z.number(), limit: z.number() }))
+  .validator(z.object({ collectionId: z.string(), offset: z.number(), limit: z.number() }))
   .handler(async ({ data, context }): Promise<Recipe[]> => {
     const { postgrestToken, logger } = context
     const log = logger.child({ module: 'collections' })
@@ -222,7 +222,7 @@ const loadMoreCollectionRecipesFn = createServerFn({ method: 'GET' })
 
 const createCollectionShareLinkFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ collectionId: z.string(), expiresDays: z.number().optional() }))
+  .validator(z.object({ collectionId: z.string(), expiresDays: z.number().optional() }))
   .handler(
     async ({ data, context }): Promise<{ token: string; url: string; expires_at: string | null } | { error: string }> => {
       const { postgrestToken, logger } = context
@@ -256,7 +256,7 @@ const createCollectionShareLinkFn = createServerFn({ method: 'POST' })
 
 const getCollectionShareInfoFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ shareToken: z.string() }))
+  .validator(z.object({ shareToken: z.string() }))
   .handler(async ({ data, context }): Promise<CollectionShareInfo | null> => {
     const { postgrestToken, logger } = context
     const log = logger.child({ module: 'collections' })
@@ -283,7 +283,7 @@ const getCollectionShareInfoFn = createServerFn({ method: 'GET' })
 
 const acceptCollectionShareFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ shareToken: z.string() }))
+  .validator(z.object({ shareToken: z.string() }))
   .handler(
     async ({ data, context }): Promise<{ collection_id: string; collection_name: string; sharer_name: string } | { error: string }> => {
       const { postgrestToken, logger } = context
@@ -320,7 +320,7 @@ const acceptCollectionShareFn = createServerFn({ method: 'POST' })
 
 const revokeCollectionShareLinkFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ shareToken: z.string() }))
+  .validator(z.object({ shareToken: z.string() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger } = context
     const log = logger.child({ module: 'collections' })
@@ -364,7 +364,7 @@ const getSharedCollectionsFn = createServerFn({ method: 'GET' })
 
 const removeCollectionShareConnectionFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ connectionId: z.string() }))
+  .validator(z.object({ connectionId: z.string() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger } = context
     const log = logger.child({ module: 'collections' })

@@ -9,7 +9,7 @@ import { getUserHomes } from '@/lib/home-api'
 import { MyPantry } from '@/components/my-pantry'
 
 const fetchPantry = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ homeId: z.string() }))
+  .validator(z.object({ homeId: z.string() }))
   .handler(async ({ data: { homeId } }) => {
     const [pantryResult, commonItems, homes] = await Promise.all([
       getUserPantry(homeId),

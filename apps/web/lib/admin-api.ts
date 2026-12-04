@@ -262,7 +262,7 @@ async function getAdminUserStats(token: string): Promise<UserStats> {
 // ============================================================================
 
 const requireAdminFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ returnUrl: z.string().optional() }))
+  .validator(z.object({ returnUrl: z.string().optional() }))
   .handler(async ({ data }): Promise<AdminSession> => {
     const session = await getSession()
 
@@ -293,7 +293,7 @@ const isAdminAuthenticatedFn = createServerFn({ method: 'GET' })
   })
 
 const getAdminFoodsFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({
+  .validator(z.object({
     page: z.number().optional(),
     search: z.string().optional(),
     status: z.string().optional(),
@@ -386,7 +386,7 @@ const getAdminFoodsFn = createServerFn({ method: 'GET' })
   })
 
 const getAdminUsersFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({
+  .validator(z.object({
     page: z.number().optional(),
     search: z.string().optional(),
     role: z.string().optional(),
@@ -457,7 +457,7 @@ const getAdminUsersFn = createServerFn({ method: 'GET' })
   })
 
 const getAdminRecipesFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({
+  .validator(z.object({
     page: z.number().optional(),
     search: z.string().optional(),
     sortBy: z.string().optional(),
@@ -525,7 +525,7 @@ const getAdminRecipesFn = createServerFn({ method: 'GET' })
   })
 
 const getAdminRecipeFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .middleware([actionAdminMiddleware])
   .handler(async ({ data, context }) => {
     const token = context.postgrestToken!
@@ -552,7 +552,7 @@ const getAdminRecipeFn = createServerFn({ method: 'GET' })
   })
 
 const getSimilarFoodsFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ name: z.string() }))
+  .validator(z.object({ name: z.string() }))
   .middleware([actionAdminMiddleware])
   .handler(async ({ data, context }): Promise<SimilarFood[]> => {
     const token = context.postgrestToken!
@@ -575,7 +575,7 @@ const getSimilarFoodsFn = createServerFn({ method: 'GET' })
   })
 
 const getLinkedRecipesFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ foodId: z.string() }))
+  .validator(z.object({ foodId: z.string() }))
   .middleware([actionAdminMiddleware])
   .handler(async ({ data, context }): Promise<LinkedRecipe[]> => {
     const token = context.postgrestToken!
@@ -598,7 +598,7 @@ const getLinkedRecipesFn = createServerFn({ method: 'GET' })
   })
 
 const getAdminUnitsFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ page: z.number().optional(), search: z.string().optional() }))
+  .validator(z.object({ page: z.number().optional(), search: z.string().optional() }))
   .middleware([actionAdminMiddleware])
   .handler(async ({ data, context }): Promise<UnitsPaginatedResponse> => {
     const { page = 1, search = '' } = data
@@ -717,7 +717,7 @@ const getAdminCategoryGroupsFn = createServerFn({ method: 'GET' })
   })
 
 const getLinkedRecipesByCategoryFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ categoryId: z.string() }))
+  .validator(z.object({ categoryId: z.string() }))
   .middleware([actionAdminMiddleware])
   .handler(async ({ data, context }): Promise<LinkedRecipe[]> => {
     const token = context.postgrestToken!
@@ -741,7 +741,7 @@ const getLinkedRecipesByCategoryFn = createServerFn({ method: 'GET' })
   })
 
 const getLinkedRecipesByUnitFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ unitId: z.string() }))
+  .validator(z.object({ unitId: z.string() }))
   .middleware([actionAdminMiddleware])
   .handler(async ({ data, context }): Promise<LinkedRecipe[]> => {
     const token = context.postgrestToken!

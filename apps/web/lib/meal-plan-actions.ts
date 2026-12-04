@@ -16,7 +16,7 @@ const logger = rootLogger.child({ module: 'meal-plan' })
 
 const listMealPlansFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ homeId: z.string().optional() }))
+  .validator(z.object({ homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<MealPlanSummary[]> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'meal-plan' })
@@ -51,7 +51,7 @@ const listMealPlansFn = createServerFn({ method: 'GET' })
 
 const getMealPlanFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ planId: z.string().optional(), homeId: z.string().optional() }))
+  .validator(z.object({ planId: z.string().optional(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<MealPlan | null> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'meal-plan' })
@@ -127,7 +127,7 @@ const getMealPlanFn = createServerFn({ method: 'GET' })
 
 const swapMealPlanEntryFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({
+  .validator(z.object({
     entryId: z.string(),
     recipeId: z.string().nullable(),
     suggestedName: z.string().nullable(),
@@ -185,7 +185,7 @@ interface RecipeIngredientData {
 
 const getRecipeIngredientsByIdsFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ recipeIds: z.array(z.string()), homeId: z.string().optional() }))
+  .validator(z.object({ recipeIds: z.array(z.string()), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<RecipeIngredientData[]> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'meal-plan' })
@@ -222,7 +222,7 @@ const getRecipeIngredientsByIdsFn = createServerFn({ method: 'GET' })
 
 const addMealPlanToShoppingListFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ planId: z.string(), shoppingListId: z.string().optional(), homeId: z.string().optional() }))
+  .validator(z.object({ planId: z.string(), shoppingListId: z.string().optional(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ added_count: number; list_id: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'meal-plan' })
@@ -308,7 +308,7 @@ function suggestedRecipeToCreateInput(recipe: SuggestedRecipe): CreateRecipeInpu
 }
 
 const saveEntryAsRecipeFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ entryId: z.string(), recipe: SuggestedRecipeSchema }))
+  .validator(z.object({ entryId: z.string(), recipe: SuggestedRecipeSchema }))
   .handler(async ({ data }): Promise<{ recipe_id: string } | { error: string }> => {
     try {
       const input = suggestedRecipeToCreateInput(data.recipe)

@@ -5,7 +5,7 @@ import { getAdminUsers } from '@/lib/admin-api'
 import { AnvandareClient } from '@/components/anvandare-client'
 
 const fetchAdminUsers = createServerFn({ method: 'GET' })
-  .inputValidator(
+  .validator(
     z.object({
       page: z.number(),
       search: z.string(),

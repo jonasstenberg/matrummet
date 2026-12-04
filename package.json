@@ -30,17 +30,15 @@
     "check:typecheck": "bash scripts/check.sh 'Types' 'pnpm typecheck'"
   },
   "devDependencies": {
-    "jose": "^6.2.12",
-    "vitest": "^5.0.3",
-    "@types/node": "^24.19.1"
+    "@types/node": "^24.19.4",
+    "jose": "^6.2.19",
+    "vitest": "^5.1.2"
   },
-  "dependencies": {},
   "engines": {
     "node": "^24.16.0"
   },
   "pnpm": {
     "overrides": {
-      "nitro>h3": "2.0.1",
       "@types/react-dom@*": "~19.1.0",
       "flat-cache>flatted": "^3.4.2",
       "unplugin>esbuild": "^0.28.1"

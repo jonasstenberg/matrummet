@@ -11,7 +11,7 @@ import { env } from '@/lib/env'
 
 const createHomeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ name: z.string() }))
+  .validator(z.object({ name: z.string() }))
   .handler(async ({ data, context }): Promise<{ id: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -47,7 +47,7 @@ const createHomeFn = createServerFn({ method: 'POST' })
 
 const updateHomeNameFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ name: z.string(), homeId: z.string().optional() }))
+  .validator(z.object({ name: z.string(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: true } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -88,7 +88,7 @@ const updateHomeNameFn = createServerFn({ method: 'POST' })
 
 const leaveHomeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ homeId: z.string().optional() }))
+  .validator(z.object({ homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: true } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -134,7 +134,7 @@ const leaveHomeFn = createServerFn({ method: 'POST' })
 
 const generateJoinCodeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ expiresHours: z.number().optional(), homeId: z.string().optional() }))
+  .validator(z.object({ expiresHours: z.number().optional(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ code: string; expires_at: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -185,7 +185,7 @@ const generateJoinCodeFn = createServerFn({ method: 'POST' })
 
 const disableJoinCodeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ homeId: z.string().optional() }))
+  .validator(z.object({ homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: true } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -226,7 +226,7 @@ const disableJoinCodeFn = createServerFn({ method: 'POST' })
 
 const joinHomeByCodeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ code: z.string() }))
+  .validator(z.object({ code: z.string() }))
   .handler(async ({ data, context }): Promise<{ home_id: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -272,7 +272,7 @@ const joinHomeByCodeFn = createServerFn({ method: 'POST' })
 
 const inviteToHomeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ email: z.string(), homeId: z.string().optional() }))
+  .validator(z.object({ email: z.string(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ id: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -324,7 +324,7 @@ const inviteToHomeFn = createServerFn({ method: 'POST' })
 
 const acceptInvitationFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ token: z.string() }))
+  .validator(z.object({ token: z.string() }))
   .handler(async ({ data, context }): Promise<{ home_id: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -373,7 +373,7 @@ const acceptInvitationFn = createServerFn({ method: 'POST' })
 
 const declineInvitationFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ token: z.string() }))
+  .validator(z.object({ token: z.string() }))
   .handler(async ({ data, context }): Promise<{ success: true } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -420,7 +420,7 @@ const declineInvitationFn = createServerFn({ method: 'POST' })
 
 const getHomeInfoFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ homeId: z.string().optional() }))
+  .validator(z.object({ homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<HomeInfo | null> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -499,7 +499,7 @@ const getPendingInvitationsFn = createServerFn({ method: 'GET' })
 
 const removeMemberFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ email: z.string(), homeId: z.string().optional() }))
+  .validator(z.object({ email: z.string(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: true } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })
@@ -546,7 +546,7 @@ const removeMemberFn = createServerFn({ method: 'POST' })
 
 const cancelInvitationFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ invitationId: z.string(), homeId: z.string().optional() }))
+  .validator(z.object({ invitationId: z.string(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: true } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'home' })

@@ -12,7 +12,7 @@ import { getSubstitutionSuggestions as getSubstitutionSuggestionsLib } from '@/l
 
 const findRecipesByIngredientsFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({
+  .validator(z.object({
     foodIds: z.array(z.string()),
     options: z.object({
       minMatchPercentage: z.number().optional(),
@@ -70,7 +70,7 @@ const findRecipesByIngredientsFn = createServerFn({ method: 'GET' })
 
 const getUserPantryFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ homeId: z.string().optional() }))
+  .validator(z.object({ homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<PantryItem[] | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'ingredient-search' })
@@ -102,7 +102,7 @@ const getUserPantryFn = createServerFn({ method: 'GET' })
 
 const addToPantryFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ foodIds: z.array(z.string()), expiresAt: z.string().nullable().optional(), homeId: z.string().optional() }))
+  .validator(z.object({ foodIds: z.array(z.string()), expiresAt: z.string().nullable().optional(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'ingredient-search' })
@@ -145,7 +145,7 @@ const addToPantryFn = createServerFn({ method: 'POST' })
 
 const updatePantryItemExpiryFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ foodId: z.string(), expiresAt: z.string().nullable(), homeId: z.string().optional() }))
+  .validator(z.object({ foodId: z.string(), expiresAt: z.string().nullable(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'ingredient-search' })
@@ -178,7 +178,7 @@ const updatePantryItemExpiryFn = createServerFn({ method: 'POST' })
 
 const removeFromPantryFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ foodId: z.string(), homeId: z.string().optional() }))
+  .validator(z.object({ foodId: z.string(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'ingredient-search' })
@@ -210,7 +210,7 @@ const removeFromPantryFn = createServerFn({ method: 'POST' })
 
 const deductFromPantryFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({
+  .validator(z.object({
     deductions: z.array(z.object({ food_id: z.string(), amount: z.number() })),
     homeId: z.string().optional(),
   }))
@@ -250,7 +250,7 @@ const deductFromPantryFn = createServerFn({ method: 'POST' })
 
 const getSubstitutionSuggestionsFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ recipeId: z.string(), missingFoodIds: z.array(z.string()), availableFoodIds: z.array(z.string()) }))
+  .validator(z.object({ recipeId: z.string(), missingFoodIds: z.array(z.string()), availableFoodIds: z.array(z.string()) }))
   .handler(async ({ data, context }): Promise<SubstitutionResponse | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'ingredient-search' })
@@ -280,7 +280,7 @@ const getSubstitutionSuggestionsFn = createServerFn({ method: 'POST' })
 
 const searchFoodsWithIdsFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ query: z.string(), limit: z.number().optional() }))
+  .validator(z.object({ query: z.string(), limit: z.number().optional() }))
   .handler(async ({ data, context }): Promise<Array<{ id: string; name: string }>> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'ingredient-search' })
@@ -317,7 +317,7 @@ const searchFoodsWithIdsFn = createServerFn({ method: 'GET' })
 
 const getCommonPantryItemsFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ homeId: z.string().optional() }))
+  .validator(z.object({ homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<CommonPantryItem[]> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'ingredient-search' })

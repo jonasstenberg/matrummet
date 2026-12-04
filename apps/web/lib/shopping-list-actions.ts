@@ -12,7 +12,7 @@ import { env } from '@/lib/env'
 
 const addRecipeToShoppingListFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({
+  .validator(z.object({
     recipeId: z.string(),
     options: z.object({
       servings: z.number().optional(),
@@ -62,7 +62,7 @@ const addRecipeToShoppingListFn = createServerFn({ method: 'POST' })
 
 const toggleShoppingListItemFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ itemId: z.string(), homeId: z.string().optional() }))
+  .validator(z.object({ itemId: z.string(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ checked: boolean } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'shopping-list' })
@@ -95,7 +95,7 @@ const toggleShoppingListItemFn = createServerFn({ method: 'POST' })
 
 const clearCheckedItemsFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ listId: z.string().optional(), homeId: z.string().optional() }))
+  .validator(z.object({ listId: z.string().optional(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: true; cleared: number } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'shopping-list' })
@@ -128,7 +128,7 @@ const clearCheckedItemsFn = createServerFn({ method: 'POST' })
 
 const getUserShoppingListsFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ homeId: z.string().optional() }))
+  .validator(z.object({ homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<ShoppingList[] | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'shopping-list' })
@@ -167,7 +167,7 @@ const getUserShoppingListsFn = createServerFn({ method: 'GET' })
 
 const createShoppingListFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ name: z.string(), homeId: z.string().optional() }))
+  .validator(z.object({ name: z.string(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ id: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'shopping-list' })
@@ -205,7 +205,7 @@ const createShoppingListFn = createServerFn({ method: 'POST' })
 
 const renameShoppingListFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ listId: z.string(), name: z.string(), homeId: z.string().optional() }))
+  .validator(z.object({ listId: z.string(), name: z.string(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: true } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'shopping-list' })
@@ -241,7 +241,7 @@ const renameShoppingListFn = createServerFn({ method: 'POST' })
 
 const deleteShoppingListFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ listId: z.string(), homeId: z.string().optional() }))
+  .validator(z.object({ listId: z.string(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: true } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'shopping-list' })
@@ -272,7 +272,7 @@ const deleteShoppingListFn = createServerFn({ method: 'POST' })
 
 const addCustomShoppingListItemFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ name: z.string(), listId: z.string().optional(), foodId: z.string().optional(), homeId: z.string().optional() }))
+  .validator(z.object({ name: z.string(), listId: z.string().optional(), foodId: z.string().optional(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: true; itemId: string; listId: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'shopping-list' })
@@ -318,7 +318,7 @@ const addCustomShoppingListItemFn = createServerFn({ method: 'POST' })
 
 const setDefaultShoppingListFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ listId: z.string(), homeId: z.string().optional() }))
+  .validator(z.object({ listId: z.string(), homeId: z.string().optional() }))
   .handler(async ({ data, context }): Promise<{ success: true } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'shopping-list' })
