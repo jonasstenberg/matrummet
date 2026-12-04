@@ -39,7 +39,6 @@
   },
   "pnpm": {
     "overrides": {
-      "nitro>h3": "2.0.1",
       "@types/react-dom@*": "~19.1.0",
       "flat-cache>flatted": "^3.4.2",
       "unplugin>esbuild": "^0.28.1"
