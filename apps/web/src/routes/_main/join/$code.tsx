@@ -5,7 +5,7 @@ import { getSession } from '@/lib/auth'
 import { JoinHomeClient } from '@/components/join-home-client'
 
 const checkJoinAuth = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ code: z.string() }))
+  .validator(z.object({ code: z.string() }))
   .handler(async ({ data: { code } }) => {
     const session = await getSession()
     if (!session) {

@@ -1,5 +1,6 @@
 
 import { useState, useRef, useEffect } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -36,7 +37,7 @@ export function ImageUpload({
   const [mode, setMode] = useState<UploadMode>('file')
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState<string | null>(() => getPreviewUrl(value))
-  const [localFilePreview, setLocalFilePreview] = useState<string | null>(null)
+  const [loadedPreview, setLoadedPreview] = useState<{ file: File; url: string } | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [showOverlay, setShowOverlay] = useState(false)
   const [imageUrl, setImageUrl] = useState('')
@@ -48,26 +49,16 @@ export function ImageUpload({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Update preview when value changes (e.g., from import)
-  useEffect(() => {
-    setPreview(getPreviewUrl(value))
-  }, [value])
+  if (useChanged(value)) setPreview(getPreviewUrl(value))
 
   // Generate local preview for pending file only if not provided by parent
   useEffect(() => {
     // If parent provides preview, skip local generation
-    if (pendingFilePreview !== undefined) {
-      setLocalFilePreview(null)
-      return
-    }
-
-    if (!pendingFile) {
-      setLocalFilePreview(null)
-      return
-    }
+    if (pendingFilePreview !== undefined || !pendingFile) return
 
     const reader = new FileReader()
     reader.onloadend = () => {
-      setLocalFilePreview(reader.result as string)
+      setLoadedPreview({ file: pendingFile, url: reader.result as string })
     }
     reader.readAsDataURL(pendingFile)
 
@@ -75,6 +66,10 @@ export function ImageUpload({
   }, [pendingFile, pendingFilePreview])
 
   // Use parent-provided preview if available, otherwise use local
+  const localFilePreview =
+    pendingFilePreview === undefined && pendingFile && loadedPreview?.file === pendingFile
+      ? loadedPreview.url
+      : null
   const filePreview = pendingFilePreview ?? localFilePreview
 
   // Determine what to show as preview
@@ -125,7 +120,7 @@ export function ImageUpload({
 
   function handleRemove() {
     setPreview(null)
-    setLocalFilePreview(null)
+    setLoadedPreview(null)
     setShowOverlay(false)
     setOriginalFile(null)
     closeCropper()

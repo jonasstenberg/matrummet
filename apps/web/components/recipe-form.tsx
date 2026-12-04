@@ -176,7 +176,7 @@ export function RecipeForm({
     );
 
     // Handle image upload - only happens when saving
-    let finalImage: string | null = null;
+    let finalImage: string | null;
     if (imageUpload.pendingFile) {
       finalImage = await imageUpload.uploadFile(imageUpload.pendingFile);
     } else if (imageUpload.isImageUrl(formValues.image)) {

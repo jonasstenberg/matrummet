@@ -989,8 +989,8 @@ curl -s https://api.matrummet.se/rpc/save_meal_plan \\
     "p_week_start": "2026-02-23",
     "p_preferences": {},
     "p_entries": [
-      {"day_of_week": 0, "meal_type": "dinner", "recipe_id": "uuid-here", "servings": 4, "sort_order": 0},
-      {"day_of_week": 1, "meal_type": "dinner", "suggested_name": "Tacos", "suggested_description": "Fredagsmys", "servings": 4, "sort_order": 0}
+      {"day_of_week": 1, "meal_type": "middag", "recipe_id": "uuid-here", "servings": 4, "sort_order": 0},
+      {"day_of_week": 5, "meal_type": "middag", "suggested_name": "Tacos", "suggested_description": "Fredagsmys", "servings": 4, "sort_order": 0}
     ]
   }'
 \`\`\`
@@ -999,7 +999,7 @@ curl -s https://api.matrummet.se/rpc/save_meal_plan \\
 |-----------|------|----------|-------------|
 | p_week_start | date | yes | Monday of the week |
 | p_preferences | jsonb | yes | Diet preferences (can be \`{}\`) |
-| p_entries | jsonb | yes | Array of meal plan entries |
+| p_entries | jsonb | yes | Array of meal plan entries. \`day_of_week\`: 1 = Monday … 7 = Sunday. \`meal_type\`: \`frukost\`, \`lunch\`, \`middag\` or \`mellanmal\` |
 
 Returns the new plan UUID.
 

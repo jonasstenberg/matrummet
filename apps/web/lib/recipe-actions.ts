@@ -176,7 +176,7 @@ export interface ImportRecipeResult {
 
 const loadMoreRecipesFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ offset: z.number(), limit: z.number(), ownerIds: z.array(z.string()).optional() }))
+  .validator(z.object({ offset: z.number(), limit: z.number(), ownerIds: z.array(z.string()).optional() }))
   .handler(async ({ data, context }): Promise<Recipe[]> => {
     const { postgrestToken } = context
 
@@ -189,7 +189,7 @@ const loadMoreRecipesFn = createServerFn({ method: 'GET' })
 
 const loadMoreSearchRecipesFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ q: z.string(), offset: z.number(), limit: z.number(), ownerIds: z.array(z.string()).optional() }))
+  .validator(z.object({ q: z.string(), offset: z.number(), limit: z.number(), ownerIds: z.array(z.string()).optional() }))
   .handler(async ({ data, context }): Promise<Recipe[]> => {
     const { postgrestToken } = context
 
@@ -202,7 +202,7 @@ const loadMoreSearchRecipesFn = createServerFn({ method: 'GET' })
 
 const deductAiCreditFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ description: z.string() }))
+  .validator(z.object({ description: z.string() }))
   .handler(async ({ data, context }): Promise<{ remainingCredits: number } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -237,7 +237,7 @@ const deductAiCreditFn = createServerFn({ method: 'POST' })
 
 const createRecipeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(createRecipeInputSchema)
+  .validator(createRecipeInputSchema)
   .handler(async ({ data, context }): Promise<{ id: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -289,7 +289,7 @@ const createRecipeFn = createServerFn({ method: 'POST' })
 
 const updateRecipeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ id: z.string(), data: updateRecipeInputSchema }))
+  .validator(z.object({ id: z.string(), data: updateRecipeInputSchema }))
   .handler(async ({ data: input, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -341,7 +341,7 @@ const updateRecipeFn = createServerFn({ method: 'POST' })
 
 const deleteRecipeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -389,7 +389,7 @@ const deleteRecipeFn = createServerFn({ method: 'POST' })
 
 const copyRecipeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ recipeId: z.string() }))
+  .validator(z.object({ recipeId: z.string() }))
   .handler(async ({ data, context }): Promise<{ newRecipeId: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -440,7 +440,7 @@ const copyRecipeFn = createServerFn({ method: 'POST' })
 
 const toggleRecipeLikeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ recipeId: z.string() }))
+  .validator(z.object({ recipeId: z.string() }))
   .handler(async ({ data, context }): Promise<{ liked: boolean } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -491,7 +491,7 @@ const toggleRecipeLikeFn = createServerFn({ method: 'POST' })
 
 const importRecipeFromUrlFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ url: z.string() }))
+  .validator(z.object({ url: z.string() }))
   .handler(async ({ data, context }): Promise<ImportRecipeResult> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -614,7 +614,7 @@ const importRecipeFromUrlFn = createServerFn({ method: 'POST' })
 
 const fetchUrlPageTextFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ url: z.string() }))
+  .validator(z.object({ url: z.string() }))
   .handler(async ({ data, context }): Promise<{ pageText: string | null; error?: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -661,7 +661,7 @@ const fetchUrlPageTextFn = createServerFn({ method: 'POST' })
 
 const downloadAndSaveImageFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ imageUrl: z.string() }))
+  .validator(z.object({ imageUrl: z.string() }))
   .handler(async ({ data, context }): Promise<{ filename: string } | { error: string }> => {
     const { logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -681,7 +681,7 @@ const downloadAndSaveImageFn = createServerFn({ method: 'POST' })
 
 const createShareLinkFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ recipeId: z.string(), expiresDays: z.number().optional() }))
+  .validator(z.object({ recipeId: z.string(), expiresDays: z.number().optional() }))
   .handler(async ({ data, context }): Promise<{ token: string; url: string; expires_at: string | null } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -742,7 +742,7 @@ const createShareLinkFn = createServerFn({ method: 'POST' })
 
 const revokeShareLinkFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ shareToken: z.string() }))
+  .validator(z.object({ shareToken: z.string() }))
   .handler(async ({ data, context }): Promise<{ success: boolean } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -778,7 +778,7 @@ const revokeShareLinkFn = createServerFn({ method: 'POST' })
 
 const getShareLinksFn = createServerFn({ method: 'GET' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ recipeId: z.string() }))
+  .validator(z.object({ recipeId: z.string() }))
   .handler(async ({ data, context }): Promise<{ links: ShareLink[] } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })
@@ -824,7 +824,7 @@ const getShareLinksFn = createServerFn({ method: 'GET' })
 
 const copySharedRecipeFn = createServerFn({ method: 'POST' })
   .middleware([actionAuthMiddleware])
-  .inputValidator(z.object({ shareToken: z.string() }))
+  .validator(z.object({ shareToken: z.string() }))
   .handler(async ({ data, context }): Promise<{ newRecipeId: string } | { error: string }> => {
     const { postgrestToken, logger: requestLogger } = context
     const log = requestLogger.child({ module: 'recipe' })

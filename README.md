@@ -238,16 +238,16 @@ Shared Vitest configuration and test setup with exports for both `node` and `jsd
 
 ## Maintenance notes
 
-The October 2026 upgrade covers the web app, services, and shared tooling. The Expo app retains its existing dependencies. Shared transitive packages may still change in the workspace lockfile.
+The October 2026 upgrade covers the web app, services, and shared tooling.
 
 - ESLint stays on 9 because `eslint-plugin-import` does not support ESLint 10. TypeScript stays on 6.0 because typescript-eslint does not support TypeScript 7.
 - pnpm stays on the latest 10.x release to retain the existing `deploy --legacy` packaging workflow.
 - Nitro remains on its published beta channel. Its H3 dependency is pinned to 2.0.1 because the 2.0.2 tarball returned 404. Review this override when the registry release is repaired.
-- The scoped flatted and esbuild overrides apply available security fixes. The React DOM type override preserves the Expo tree’s existing 19.1 peer types.
+- The scoped flatted and esbuild overrides apply available security fixes.
 - Stripe 23 uses `allowed_payment_method_types`: card and Klarna must also be enabled and eligible in the Stripe account. Verify checkout and webhook handling in Stripe test mode before deployment.
 - Production must run Node 24.16+ before deploying the updated web build. Backend services continue to use Bun.
 
-The production dependency audit still reports advisories in the excluded Expo tree and a low-severity Windows development-server advisory in Vite’s transitive `tsx > esbuild`. This update does not claim a clean whole-workspace audit.
+Outside the Expo tree (since removed), the production dependency audit at that upgrade reported a low-severity Windows development-server advisory in Vite’s transitive `tsx > esbuild`. That update did not claim a clean whole-workspace audit.
 
 Pull requests run web/service lint, type checks, all unit tests, and the production build. The database integration suite still requires PostgreSQL/PostgREST via Docker.
 

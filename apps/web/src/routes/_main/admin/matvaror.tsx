@@ -5,7 +5,7 @@ import { getAdminFoods, getPendingFoodCount } from '@/lib/admin-api'
 import { MatvarorClient } from '@/components/matvaror-client'
 
 const fetchFoodsData = createServerFn({ method: 'GET' })
-  .inputValidator(
+  .validator(
     z.object({
       page: z.number(),
       search: z.string(),

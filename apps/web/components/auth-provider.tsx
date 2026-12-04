@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { useRouter } from '@tanstack/react-router'
 import { User, UserHome } from '@/lib/types'
 import { logoutFn } from '@/lib/auth-actions'
@@ -27,6 +28,15 @@ export function useAuth() {
   return context
 }
 
+async function fetchCreditBalance(): Promise<number | null> {
+  try {
+    const result = await getCreditBalance()
+    return 'balance' in result ? result.balance : null
+  } catch {
+    return null
+  }
+}
+
 interface AuthProviderProps {
   children: React.ReactNode
   initialUser: User | null
@@ -40,33 +50,27 @@ export function AuthProvider({ children, initialUser, initialHomes = EMPTY_HOMES
   const [isLoading, setIsLoading] = useState(false)
 
   // Sync user/homes when server re-renders with fresh data (e.g. after login or creating a home)
-  useEffect(() => {
-    setUser(initialUser)
-  }, [initialUser])
-  useEffect(() => {
-    setHomes(initialHomes)
-  }, [initialHomes])
+  if (useChanged(initialUser)) setUser(initialUser)
+  if (useChanged(initialHomes)) setHomes(initialHomes)
   const [credits, setCredits] = useState<number | null>(null)
+  if (useChanged(user) && !user) setCredits(null)
 
   const refreshCredits = useCallback(async () => {
-    try {
-      const result = await getCreditBalance()
-      if ('balance' in result) {
-        setCredits(result.balance)
-      }
-    } catch {
-      // Silent fail
-    }
+    const balance = await fetchCreditBalance()
+    if (balance !== null) setCredits(balance)
   }, [])
 
   // Fetch credits when user changes
   useEffect(() => {
-    if (user) {
-      refreshCredits()
-    } else {
-      setCredits(null)
+    if (!user) return
+    let cancelled = false
+    fetchCreditBalance().then((balance) => {
+      if (!cancelled && balance !== null) setCredits(balance)
+    })
+    return () => {
+      cancelled = true
     }
-  }, [user, refreshCredits])
+  }, [user])
 
   const logout = useCallback(async () => {
     setIsLoading(true)

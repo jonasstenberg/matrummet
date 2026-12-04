@@ -1,11 +1,11 @@
 import {
   useState,
-  useEffect,
   useCallback,
   useTransition,
   type Dispatch,
   type SetStateAction,
 } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import type { Recipe } from '@/lib/types'
 
 interface UseRecipePaginationOptions {
@@ -54,10 +54,10 @@ export function useRecipePagination({
   const hasMore = totalCount > 0 && offset < totalCount
 
   // Reset when the loader serves a new first page (new query/filter, back-nav).
-  useEffect(() => {
+  if (useChanged(initialRecipes)) {
     setRecipes(initialRecipes)
     setOffset(initialRecipes.length)
-  }, [initialRecipes])
+  }
 
   const handleLoadMore = useCallback(() => {
     startLoadingMore(async () => {

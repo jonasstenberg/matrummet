@@ -5,7 +5,7 @@ import { getAdminRecipe } from '@/lib/admin-api'
 import { RecipeDetail } from '@/components/recipe-detail'
 
 const fetchAdminRecipe = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data: { id } }) => {
     const recipe = await getAdminRecipe(id)
     if (!recipe) throw notFound()

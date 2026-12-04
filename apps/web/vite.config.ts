@@ -19,7 +19,14 @@ export default defineConfig({
   },
   nitro: {
     rollupConfig: {
-      external: ['playwright', 'playwright-core', 'playwright/index.mjs'],
+      external: [
+        'playwright',
+        'playwright-core',
+        'playwright/index.mjs',
+        // Optional peer of @mistralai/mistralai, only loaded lazily by its
+        // voice-session feature, which we don't use. Not installed.
+        '@livekit/rtc-node',
+      ],
       onwarn(warning, defaultHandler) {
         if (
           warning.code === 'MODULE_LEVEL_DIRECTIVE' &&

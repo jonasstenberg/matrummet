@@ -1404,7 +1404,7 @@ curl -s https://api.matrummet.se/rpc/insert_recipe \\
     "p_week_start": "2026-02-23",
     "p_preferences": {},
     "p_entries": [
-      {"day_of_week": 0, "meal_type": "dinner", "recipe_id": "uuid-här", "servings": 4, "sort_order": 0}
+      {"day_of_week": 1, "meal_type": "middag", "recipe_id": "uuid-här", "servings": 4, "sort_order": 0}
     ]
   }'`}</CodeBlock>
                 <div className="mt-3">
@@ -1426,7 +1426,7 @@ curl -s https://api.matrummet.se/rpc/insert_recipe \\
                         name: 'p_entries',
                         type: 'jsonb',
                         required: 'ja',
-                        description: 'Array av matsedelsposter',
+                        description: 'Array av matsedelsposter. day_of_week: 1 = måndag … 7 = söndag. meal_type: frukost, lunch, middag eller mellanmal',
                       },
                     ]}
                   />

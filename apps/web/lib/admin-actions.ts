@@ -14,7 +14,7 @@ export type ActionResult<T = void> =
 
 const approveFoodFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     const { postgrestToken } = context
 
@@ -45,7 +45,7 @@ const approveFoodFn = createServerFn({ method: 'POST' })
 
 const rejectFoodFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     const { postgrestToken } = context
 
@@ -76,7 +76,7 @@ const rejectFoodFn = createServerFn({ method: 'POST' })
 
 const renameFoodFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ id: z.string(), name: z.string() }))
+  .validator(z.object({ id: z.string(), name: z.string() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     if (!data.name.trim()) {
       return { success: false, error: 'Matvarunamn kan inte vara tomt' }
@@ -114,7 +114,7 @@ const renameFoodFn = createServerFn({ method: 'POST' })
 
 const deleteFoodFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     const { postgrestToken } = context
 
@@ -143,7 +143,7 @@ const deleteFoodFn = createServerFn({ method: 'POST' })
 
 const createFoodFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ name: z.string() }))
+  .validator(z.object({ name: z.string() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     if (!data.name.trim()) {
       return { success: false, error: 'Matvarunamn kan inte vara tomt' }
@@ -182,7 +182,7 @@ const createFoodFn = createServerFn({ method: 'POST' })
 
 const approveAsAliasFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ id: z.string(), canonicalFoodId: z.string() }))
+  .validator(z.object({ id: z.string(), canonicalFoodId: z.string() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     const { postgrestToken } = context
 
@@ -213,7 +213,7 @@ const approveAsAliasFn = createServerFn({ method: 'POST' })
 
 const setCanonicalFoodFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ id: z.string(), canonicalFoodId: z.string().nullable() }))
+  .validator(z.object({ id: z.string(), canonicalFoodId: z.string().nullable() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     const { postgrestToken } = context
 
@@ -244,7 +244,7 @@ const setCanonicalFoodFn = createServerFn({ method: 'POST' })
 
 const bulkApproveFoodsFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ ids: z.array(z.string()) }))
+  .validator(z.object({ ids: z.array(z.string()) }))
   .handler(async ({ data, context }): Promise<ActionResult<{ succeeded: number; failed: number }>> => {
     const { postgrestToken } = context
 
@@ -279,7 +279,7 @@ const bulkApproveFoodsFn = createServerFn({ method: 'POST' })
 
 const bulkRejectFoodsFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ ids: z.array(z.string()) }))
+  .validator(z.object({ ids: z.array(z.string()) }))
   .handler(async ({ data, context }): Promise<ActionResult<{ succeeded: number; failed: number }>> => {
     const { postgrestToken } = context
 
@@ -314,7 +314,7 @@ const bulkRejectFoodsFn = createServerFn({ method: 'POST' })
 
 const updateUserRoleFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ id: z.string(), role: z.string() }))
+  .validator(z.object({ id: z.string(), role: z.string() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     if (data.role !== 'user' && data.role !== 'admin') {
       return { success: false, error: 'Ogiltig roll' }
@@ -352,7 +352,7 @@ const updateUserRoleFn = createServerFn({ method: 'POST' })
 
 const updateUserNameFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ id: z.string(), name: z.string() }))
+  .validator(z.object({ id: z.string(), name: z.string() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     if (!data.name.trim()) {
       return { success: false, error: 'Namn kan inte vara tomt' }
@@ -390,7 +390,7 @@ const updateUserNameFn = createServerFn({ method: 'POST' })
 
 const deleteUserFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     const { postgrestToken } = context
 
@@ -423,7 +423,7 @@ const deleteUserFn = createServerFn({ method: 'POST' })
 
 const grantUserCreditsFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ email: z.string(), amount: z.number() }))
+  .validator(z.object({ email: z.string(), amount: z.number() }))
   .handler(async ({ data, context }): Promise<ActionResult<{ balance: number }>> => {
     if (!data.amount || data.amount < 1 || data.amount > 1000) {
       return { success: false, error: 'Antal måste vara mellan 1 och 1000' }
@@ -464,7 +464,7 @@ const grantUserCreditsFn = createServerFn({ method: 'POST' })
 
 const setRecipeFeaturedFn = createServerFn({ method: 'POST' })
   .middleware([actionAdminMiddleware])
-  .inputValidator(z.object({ recipeId: z.string(), featured: z.boolean() }))
+  .validator(z.object({ recipeId: z.string(), featured: z.boolean() }))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     const { postgrestToken } = context
 

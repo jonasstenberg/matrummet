@@ -5,7 +5,7 @@ import { getAdminRecipes } from '@/lib/admin-api'
 import { ReceptClient } from '@/components/recept-client'
 
 const fetchAdminRecipes = createServerFn({ method: 'GET' })
-  .inputValidator(
+  .validator(
     z.object({
       page: z.number(),
       search: z.string(),

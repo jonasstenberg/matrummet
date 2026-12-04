@@ -1,5 +1,6 @@
 
-import { useState, useTransition, useEffect, useCallback } from 'react'
+import { useState, useTransition, useCallback } from 'react'
+import { useChanged } from '@/lib/hooks/use-changed'
 import { AddCustomItemInput } from '@/components/add-custom-item-input'
 import { ShoppingListItem } from '@/components/shopping-list-item'
 import { clearCheckedItems, toggleShoppingListItem } from '@/lib/actions'
@@ -20,9 +21,7 @@ export function ShoppingList({ items, listId, pantryMap, homeId }: ShoppingListP
   const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set())
   const [checkedCollapsed, setCheckedCollapsed] = useState(false)
 
-  useEffect(() => {
-    setLocalItems(items)
-  }, [items])
+  if (useChanged(items)) setLocalItems(items)
 
   const uncheckedItems = localItems.filter((item) => !item.is_checked)
   const checkedItems = localItems.filter((item) => item.is_checked)

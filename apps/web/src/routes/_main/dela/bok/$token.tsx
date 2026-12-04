@@ -7,7 +7,7 @@ import { getSession } from '@/lib/auth'
 import { AcceptBookShareView } from '@/components/accept-book-share-view'
 
 const fetchBookShare = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ token: z.string() }))
+  .validator(z.object({ token: z.string() }))
   .handler(async ({ data: { token } }) => {
     const [info, session] = await Promise.all([
       getBookShareInfo(token),

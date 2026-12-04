@@ -23,7 +23,7 @@ const searchSchema = z.object({
 })
 
 const fetchHomeData = createServerFn({ method: 'GET' })
-  .inputValidator(
+  .validator(
     z.object({ offset: z.number().optional(), members: z.string().optional() }),
   )
   .handler(async ({ data: { offset: offsetParam, members: membersParam } }) => {

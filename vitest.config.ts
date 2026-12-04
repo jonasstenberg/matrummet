@@ -8,6 +8,7 @@ export default defineConfig({
       "apps/events-service/vitest.config.ts",
       "apps/image-service/vitest.config.ts",
       "apps/mcp-service/vitest.config.ts",
+      "packages/cook-mode/vitest.config.ts",
     ],
   },
 });
