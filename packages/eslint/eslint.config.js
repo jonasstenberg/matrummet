@@ -1,5 +1,4 @@
 import js from "@eslint/js";
-import importsPlugin from "eslint-plugin-import";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
@@ -24,7 +23,6 @@ export const createConfig = (options = {}) => {
       },
       plugins: {
         typescript: tseslint,
-        import: importsPlugin,
       },
       rules: {
         "@typescript-eslint/no-unsafe-argument": "error",

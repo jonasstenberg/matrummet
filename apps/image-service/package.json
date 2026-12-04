@@ -21,7 +21,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@matrummet/eslint": "workspace:*",
     "@matrummet/tsconfig": "workspace:*",
     "@types/bun": "^1.4.5",
@@ -31,8 +31,7 @@
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "bun-types": "^1.4.5",
-    "eslint": "^9.39.5",
-    "eslint-plugin-import": "^2.32.0",
+    "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "jsonwebtoken": "^9.0.3",
     "pino": "^10.4.0",
